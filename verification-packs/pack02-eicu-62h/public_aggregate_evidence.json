@@ -1,0 +1,4255 @@
+{
+  "schema": "galenos-public-aggregate-evidence-v1",
+  "pack_id": "manuscript-02-eicu-submission-pack",
+  "track_id": "B02",
+  "generated_date": "2026-12-18",
+  "zero_raw_patient_data": true,
+  "p7_small_cell_threshold": 10,
+  "p7_policy_scope": "All human patient, stay, clinical-event, and institutional hospital cells in 1..9 are suppressed with complementary masking across this self-contained public extract.",
+  "human_auditor_signature": null,
+  "is_human_approval": false,
+  "regulatory_status": "NOT_CLEARED_DRY_LAB_ONLY",
+  "internal_immutable_receipt_provenance": {
+    "icu_replay_receipt_output_hash": "141f1ac990223fed4311829ea25eb875d7d96599fff9fc43efc1260ef58b2c92",
+    "icu_sealed_sillok_id": "S-20261216-5355",
+    "companion_brset_receipt_output_hash": "9be05b3e89fd8500127b7c2f9dc7f71b15f5cc804a1c82a0bf30fa209103e095",
+    "note": "Raw internal repository receipts (and sealed_icu_receipt.json) are archived privately; Table 1 sealed comparator/CI values not present in the replay receipt are author-attested against S-20261216-5355."
+  },
+  "burn_status_registry_b02": {
+    "EICU_SEALED_BUCKET_B": {
+      "status": "BURNED",
+      "opened_date": "2026-12-16",
+      "sillok": "S-20261216-5355",
+      "n_hospitals_analytical": 62,
+      "n_stays": 45036,
+      "n_patients": 35722
+    },
+    "EICU_SEALED_BUCKET_A": {
+      "status": "UNOPENED_PRESERVED_RESERVE",
+      "n_hospitals": "MASKED_P7_COMPLEMENT_IN_PUBLIC_PACK",
+      "n_stays": 60254,
+      "n_patients": 43603,
+      "note": "Bucket A hospital count is masked alongside Bucket B allocation to prevent subtraction from eICU-CRD's public 208-hospital total."
+    }
+  },
+  "companion_brset_enrichment_reference": {
+    "source_output_hash": "9be05b3e89fd8500127b7c2f9dc7f71b15f5cc804a1c82a0bf30fa209103e095",
+    "error_rate_ratio_hold_over_decided": 4.936,
+    "error_rate_ratio_cluster_ci95": [
+      3.19,
+      7.279
+    ]
+  },
+  "corrected_b02_governance_summary": {
+    "headline": "HOLD",
+    "verdict_vector": "HOLD | PASS 2 / HOLD 0 / FAIL 2",
+    "overall_continuous_dca": {
+      "verdict": "PASS",
+      "inhospital_delta_nb_range_pt_005_to_030": [
+        0.00604,
+        0.01145
+      ],
+      "icu_delta_nb_range_pt_005_to_030": [
+        0.00523,
+        0.01049
+      ],
+      "note": "Corrected max InHospital delta NB from +0.01112 to +0.01145 (at pt=0.25); valid on matched continuous-score population only (West InHospital matched rank reversal & slope failure and HOLD=Act policy failure documented separately)."
+    },
+    "inhospital_hold_enrichment": {
+      "verdict": "PASS",
+      "ratio": 1.165,
+      "ci95": [
+        1.062,
+        1.287
+      ],
+      "target_ge_3x_met": false
+    },
+    "west_subgroup_transportability": {
+      "verdict": "FAIL",
+      "matched_delta_auroc": -0.0169,
+      "slope": 0.7527
+    },
+    "icu_24h_hold_enrichment": {
+      "verdict": "FAIL",
+      "ratio": 0.947,
+      "ci95": [
+        0.806,
+        1.099
+      ],
+      "ci_lower_bound_le_1": true,
+      "interval_spans_1": true
+    }
+  },
+  "eicu_replay_p7_sanitized": {
+    "schema": "galenos-icu-dca-west-audit-v1",
+    "audit_classification": "POST_HOC_FIXED_SEED_REPLAY_CLINICAL_UTILITY_AUDIT",
+    "original_sealed_receipt": "S-20261216-5355",
+    "original_verdict_unchanged": true,
+    "burned_split_policy_note": "Executed on already-BURNED SEALED_BUCKET_B (62 unseen US hospitals) strictly for secondary clinical-utility diagnostics (DCA, 3x3 HOLD, region=West shift) with 0 hyperparameter or threshold changes; SEALED_BUCKET_A (hospital count MASKED_P7_COMPLEMENT) remains 100% untouched.",
+    "computed_at": "2026-12-17",
+    "zero_raw_ids": true,
+    "p7_small_cell_threshold": 10,
+    "seed": 20261215,
+    "frozen_code_sha256": {
+      "SHA256SUMS_PRE_SEAL.txt": "72a806b270953b30b0daaa26ed0daa3a210e89178995f83325cb3efb158f8463",
+      "PHASE2_FROZEN_SPEC.md": "d793066398d1b214858394a329f4a73e9cd08713c7aa62d6b8a73ece63e4feb6",
+      "lib/extract_stage1b_icu.py": "d7a7fb1dfe41b78212bcae34f1822bd91e63b1c812a0908e2d4c925ce627cc9b",
+      "lib/galenos_3track_gates.py": "e993ced47c4bc8d5939b059e9d06956e95c5d73290805778b8c14c9931eaa94b",
+      "lib/run_stage1b_icu.py": "b0f5869798f2866a22c987e473cd8498f49890f5e8de44c0849065eb938be2f7",
+      "lib/run_stage1b_icu_v42.py": "3acc0a9cc1f3d6473134e834c7c206ea7ed377e5157d433303eeecaed94ff978",
+      "phase2_eval_icu.py": "2c472e861e99b2d19f00b841d948761a98afccf5e7bda55a755483e41a7956ad",
+      "phase2_extract_icu_bucket.py": "042c3d12c659d372953f6c40647e3474e1621cccff7566679b5064a0b568eac6",
+      "phase2_integrity.py": "34643935cb26f1dde11a5b8437f09097ac25e2d266d1745e49572b7b27733458"
+    },
+    "mimic_input_sha256": "4f5ff9c63de4e05a2b9bfc91c1fb4ac5808f953c6e501fca352fbd6edef5ff6c",
+    "eval_input_sha256": "4e02617dd7b25fbfb62fd6878f6c8f40cc0f60a06a842bbce5167e89f3948105",
+    "eval_input_matches_sealed_receipt": false,
+    "gpu_device": "NVIDIA L4",
+    "endpoints": {
+      "InHospital_Mortality_24h": {
+        "endpoint": "InHospital_Mortality_24h",
+        "parity_vs_sealed_S20261216_5355": {
+          "sealed_auroc": 0.8705,
+          "replayed_auroc": 0.871,
+          "delta_auroc": 0.00051,
+          "sealed_brier": 0.061,
+          "replayed_brier": 0.061,
+          "delta_brier": -4e-05,
+          "sealed_ece": 0.0073,
+          "replayed_ece": 0.0073,
+          "delta_ece": -0.0,
+          "sealed_hold_rate": 0.1812,
+          "replayed_hold_rate": 0.1807,
+          "delta_hold_rate": -0.0005,
+          "parity_within_0005": true
+        },
+        "calibration_audit": {
+          "oe_ratio": 0.9294,
+          "calibration_in_the_large_intercept": -0.1137,
+          "logistic_intercept": -0.2127,
+          "calibration_slope": 0.9341,
+          "ece_15bin": 0.0073,
+          "pre_dca_calibration_gate_pass": true
+        },
+        "dca_full_cohort": {
+          "n_records": 45036,
+          "n_clusters": 62,
+          "prevalence": 0.08951,
+          "n_bootstrap_draws": 2000,
+          "primary_model": "GALENOS_v42",
+          "hold_eq_act_strategy": "GALENOS_v42_HOLD_EQ_ACT",
+          "curve": [
+            {
+              "threshold_pt": 0.02,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.07092,
+              "net_benefit": {
+                "GALENOS_v42": 0.07591,
+                "B2_LightGBM": 0.07496,
+                "B3_XGBoost_CUDA": 0.07519,
+                "B4_CatBoost_GPU": 0.07471,
+                "B1_LogReg_L2": 0.07305,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.07537
+              },
+              "primary_ci95": [
+                0.06795,
+                0.08405
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.00498,
+                "ci95": [
+                  0.00436,
+                  0.00561
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.07591,
+                "ci95": [
+                  0.06795,
+                  0.08405
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00095,
+                  "ci95_continuous": [
+                    0.00042,
+                    0.00149
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00041,
+                  "ci95_hold_eq_act": [
+                    -3e-05,
+                    0.00094
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00072,
+                  "ci95_continuous": [
+                    0.00021,
+                    0.00125
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00017,
+                  "ci95_hold_eq_act": [
+                    -0.00026,
+                    0.00072
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.0012,
+                  "ci95_continuous": [
+                    0.00068,
+                    0.00176
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00065,
+                  "ci95_hold_eq_act": [
+                    0.00017,
+                    0.00121
+                  ],
+                  "ci_low_gt_0_hold_eq_act": true
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.06735,
+                0.08353
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.00444,
+                "ci95": [
+                  0.00391,
+                  0.00506
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.07537,
+                "ci95": [
+                  0.06735,
+                  0.08353
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.05,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.04159,
+              "net_benefit": {
+                "GALENOS_v42": 0.06358,
+                "B2_LightGBM": 0.0615,
+                "B3_XGBoost_CUDA": 0.0616,
+                "B4_CatBoost_GPU": 0.0593,
+                "B1_LogReg_L2": 0.0577,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.06075
+              },
+              "primary_ci95": [
+                0.05629,
+                0.07095
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.022,
+                "ci95": [
+                  0.02034,
+                  0.0236
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.06358,
+                "ci95": [
+                  0.05629,
+                  0.07095
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00208,
+                  "ci95_continuous": [
+                    0.00118,
+                    0.00308
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00075,
+                  "ci95_hold_eq_act": [
+                    -0.00149,
+                    0.00016
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00198,
+                  "ci95_continuous": [
+                    0.00079,
+                    0.00333
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00085,
+                  "ci95_hold_eq_act": [
+                    -0.0018,
+                    0.00026
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.00429,
+                  "ci95_continuous": [
+                    0.00247,
+                    0.00644
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00145,
+                  "ci95_hold_eq_act": [
+                    -5e-05,
+                    0.00343
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.05306,
+                0.0683
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.01917,
+                "ci95": [
+                  0.01752,
+                  0.02081
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.06075,
+                "ci95": [
+                  0.05306,
+                  0.0683
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.1,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.01166,
+              "net_benefit": {
+                "GALENOS_v42": 0.0491,
+                "B2_LightGBM": 0.04615,
+                "B3_XGBoost_CUDA": 0.04521,
+                "B4_CatBoost_GPU": 0.04016,
+                "B1_LogReg_L2": 0.04258,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.04032
+              },
+              "primary_ci95": [
+                0.04303,
+                0.05552
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.06076,
+                "ci95": [
+                  0.0575,
+                  0.06393
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.0491,
+                "ci95": [
+                  0.04303,
+                  0.05552
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00295,
+                  "ci95_continuous": [
+                    0.00147,
+                    0.00465
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00583,
+                  "ci95_hold_eq_act": [
+                    -0.00719,
+                    -0.00434
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.0039,
+                  "ci95_continuous": [
+                    0.00237,
+                    0.00569
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00488,
+                  "ci95_hold_eq_act": [
+                    -0.00645,
+                    -0.0032
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.00894,
+                  "ci95_continuous": [
+                    0.00492,
+                    0.01355
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00016,
+                  "ci95_hold_eq_act": [
+                    -0.00299,
+                    0.0041
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.03326,
+                0.04756
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.05198,
+                "ci95": [
+                  0.0486,
+                  0.05527
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.04032,
+                "ci95": [
+                  0.03326,
+                  0.04756
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.15,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.07117,
+              "net_benefit": {
+                "GALENOS_v42": 0.03964,
+                "B2_LightGBM": 0.03558,
+                "B3_XGBoost_CUDA": 0.03457,
+                "B4_CatBoost_GPU": 0.02687,
+                "B1_LogReg_L2": 0.03365,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.02226
+              },
+              "primary_ci95": [
+                0.03404,
+                0.04548
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.11081,
+                "ci95": [
+                  0.10637,
+                  0.1151
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.03964,
+                "ci95": [
+                  0.03404,
+                  0.04548
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00406,
+                  "ci95_continuous": [
+                    0.00224,
+                    0.00604
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01332,
+                  "ci95_hold_eq_act": [
+                    -0.01595,
+                    -0.01095
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00507,
+                  "ci95_continuous": [
+                    0.00318,
+                    0.0074
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01231,
+                  "ci95_hold_eq_act": [
+                    -0.01494,
+                    -0.00971
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01277,
+                  "ci95_continuous": [
+                    0.00675,
+                    0.01993
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00462,
+                  "ci95_hold_eq_act": [
+                    -0.00924,
+                    0.0009
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.01503,
+                0.02965
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.09342,
+                "ci95": [
+                  0.08821,
+                  0.09822
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.02226,
+                "ci95": [
+                  0.01503,
+                  0.02965
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.2,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.13812,
+              "net_benefit": {
+                "GALENOS_v42": 0.03261,
+                "B2_LightGBM": 0.02802,
+                "B3_XGBoost_CUDA": 0.02718,
+                "B4_CatBoost_GPU": 0.01639,
+                "B1_LogReg_L2": 0.0268,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.00473
+              },
+              "primary_ci95": [
+                0.02774,
+                0.03781
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.17072,
+                "ci95": [
+                  0.16488,
+                  0.17636
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.03261,
+                "ci95": [
+                  0.02774,
+                  0.03781
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00459,
+                  "ci95_continuous": [
+                    0.00294,
+                    0.00658
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02329,
+                  "ci95_hold_eq_act": [
+                    -0.02788,
+                    -0.01919
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00542,
+                  "ci95_continuous": [
+                    0.00387,
+                    0.00731
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02245,
+                  "ci95_hold_eq_act": [
+                    -0.02667,
+                    -0.01834
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01621,
+                  "ci95_continuous": [
+                    0.00936,
+                    0.02425
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01166,
+                  "ci95_hold_eq_act": [
+                    -0.01687,
+                    -0.00569
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.00318,
+                0.01282
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.14285,
+                "ci95": [
+                  0.13517,
+                  0.14972
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.00473,
+                "ci95": [
+                  -0.00318,
+                  0.01282
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.25,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.21399,
+              "net_benefit": {
+                "GALENOS_v42": 0.02648,
+                "B2_LightGBM": 0.02222,
+                "B3_XGBoost_CUDA": 0.02078,
+                "B4_CatBoost_GPU": 0.00919,
+                "B1_LogReg_L2": 0.02194,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.0135
+              },
+              "primary_ci95": [
+                0.02208,
+                0.03099
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.24047,
+                "ci95": [
+                  0.23321,
+                  0.24755
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02648,
+                "ci95": [
+                  0.02208,
+                  0.03099
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00426,
+                  "ci95_continuous": [
+                    0.00259,
+                    0.00614
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.03572,
+                  "ci95_hold_eq_act": [
+                    -0.04236,
+                    -0.02948
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.0057,
+                  "ci95_continuous": [
+                    0.00367,
+                    0.00819
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.03428,
+                  "ci95_hold_eq_act": [
+                    -0.04046,
+                    -0.02863
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01729,
+                  "ci95_continuous": [
+                    0.01001,
+                    0.02635
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02269,
+                  "ci95_hold_eq_act": [
+                    -0.02914,
+                    -0.0162
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.02269,
+                -0.00423
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.20049,
+                "ci95": [
+                  0.18998,
+                  0.20973
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.0135,
+                "ci95": [
+                  -0.02269,
+                  -0.00423
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.3,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.30071,
+              "net_benefit": {
+                "GALENOS_v42": 0.02187,
+                "B2_LightGBM": 0.01729,
+                "B3_XGBoost_CUDA": 0.01559,
+                "B4_CatBoost_GPU": 0.00464,
+                "B1_LogReg_L2": 0.01814,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.03263
+              },
+              "primary_ci95": [
+                0.01778,
+                0.02607
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.32257,
+                "ci95": [
+                  0.31441,
+                  0.33067
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02187,
+                "ci95": [
+                  0.01778,
+                  0.02607
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00457,
+                  "ci95_continuous": [
+                    0.00298,
+                    0.00652
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04993,
+                  "ci95_hold_eq_act": [
+                    -0.05898,
+                    -0.04168
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00628,
+                  "ci95_continuous": [
+                    0.00427,
+                    0.00899
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04822,
+                  "ci95_hold_eq_act": [
+                    -0.05679,
+                    -0.0402
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01723,
+                  "ci95_continuous": [
+                    0.00927,
+                    0.02706
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.03727,
+                  "ci95_hold_eq_act": [
+                    -0.0449,
+                    -0.03008
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.04372,
+                -0.02155
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.26807,
+                "ci95": [
+                  0.25492,
+                  0.27942
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.03263,
+                "ci95": [
+                  -0.04372,
+                  -0.02155
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.4,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.51749,
+              "net_benefit": {
+                "GALENOS_v42": 0.01481,
+                "B2_LightGBM": 0.01121,
+                "B3_XGBoost_CUDA": 0.0085,
+                "B4_CatBoost_GPU": -0.00167,
+                "B1_LogReg_L2": 0.01271,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.07686
+              },
+              "primary_ci95": [
+                0.01165,
+                0.01796
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.5323,
+                "ci95": [
+                  0.52117,
+                  0.54347
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01481,
+                "ci95": [
+                  0.01165,
+                  0.01796
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.0036,
+                  "ci95_continuous": [
+                    0.00203,
+                    0.00545
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.08807,
+                  "ci95_hold_eq_act": [
+                    -0.10327,
+                    -0.07391
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00631,
+                  "ci95_continuous": [
+                    0.00456,
+                    0.00869
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.08535,
+                  "ci95_hold_eq_act": [
+                    -0.1009,
+                    -0.07099
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01648,
+                  "ci95_continuous": [
+                    0.00832,
+                    0.02666
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.07518,
+                  "ci95_hold_eq_act": [
+                    -0.08848,
+                    -0.06434
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.09397,
+                -0.06103
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.44063,
+                "ci95": [
+                  0.41941,
+                  0.458
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.07686,
+                "ci95": [
+                  -0.09397,
+                  -0.06103
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.5,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.82099,
+              "net_benefit": {
+                "GALENOS_v42": 0.01024,
+                "B2_LightGBM": 0.00671,
+                "B3_XGBoost_CUDA": 0.00373,
+                "B4_CatBoost_GPU": -0.00535,
+                "B1_LogReg_L2": 0.00788,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.13416
+              },
+              "primary_ci95": [
+                0.00771,
+                0.01262
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.83122,
+                "ci95": [
+                  0.81697,
+                  0.84579
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01024,
+                "ci95": [
+                  0.00771,
+                  0.01262
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00353,
+                  "ci95_continuous": [
+                    0.00217,
+                    0.00502
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.14087,
+                  "ci95_hold_eq_act": [
+                    -0.16558,
+                    -0.11871
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00651,
+                  "ci95_continuous": [
+                    0.00484,
+                    0.00871
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.13789,
+                  "ci95_hold_eq_act": [
+                    -0.16216,
+                    -0.1156
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01559,
+                  "ci95_continuous": [
+                    0.00811,
+                    0.02514
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.12881,
+                  "ci95_hold_eq_act": [
+                    -0.15028,
+                    -0.11057
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.15991,
+                -0.1108
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.68683,
+                "ci95": [
+                  0.65551,
+                  0.71219
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.13416,
+                "ci95": [
+                  -0.15991,
+                  -0.1108
+                ],
+                "ci_low_gt_0": false
+              }
+            }
+          ]
+        },
+        "dca_apache4a_matched_subset": {
+          "n_records": 34210,
+          "n_clusters": "MASKED_P7_COMPLEMENT",
+          "prevalence": 0.08992,
+          "n_bootstrap_draws": 2000,
+          "primary_model": "GALENOS_v42",
+          "hold_eq_act_strategy": "GALENOS_v42_HOLD_EQ_ACT",
+          "curve": [
+            {
+              "threshold_pt": 0.02,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.07134,
+              "net_benefit": {
+                "GALENOS_v42": 0.07652,
+                "APACHE_IVa": 0.0742,
+                "B2_LightGBM": 0.0756,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.07592
+              },
+              "primary_ci95": [
+                0.0676,
+                0.08663
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.00517,
+                "ci95": [
+                  0.00443,
+                  0.00581
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.07652,
+                "ci95": [
+                  0.0676,
+                  0.08663
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00232,
+                  "ci95_continuous": [
+                    0.00153,
+                    0.0032
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00173,
+                  "ci95_hold_eq_act": [
+                    0.00095,
+                    0.0026
+                  ],
+                  "ci_low_gt_0_hold_eq_act": true
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00092,
+                  "ci95_continuous": [
+                    0.00045,
+                    0.0014
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00033,
+                  "ci95_hold_eq_act": [
+                    -0.00013,
+                    0.00082
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.06691,
+                0.08619
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.00458,
+                "ci95": [
+                  0.00392,
+                  0.00518
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.07592,
+                "ci95": [
+                  0.06691,
+                  0.08619
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.05,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.04202,
+              "net_benefit": {
+                "GALENOS_v42": 0.06433,
+                "APACHE_IVa": 0.05829,
+                "B2_LightGBM": 0.06228,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.06138
+              },
+              "primary_ci95": [
+                0.05616,
+                0.07377
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.02231,
+                "ci95": [
+                  0.02044,
+                  0.02391
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.06433,
+                "ci95": [
+                  0.05616,
+                  0.07377
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00604,
+                  "ci95_continuous": [
+                    0.0042,
+                    0.00761
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00309,
+                  "ci95_hold_eq_act": [
+                    0.0014,
+                    0.0047
+                  ],
+                  "ci_low_gt_0_hold_eq_act": true
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00205,
+                  "ci95_continuous": [
+                    0.00109,
+                    0.00303
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.0009,
+                  "ci95_hold_eq_act": [
+                    -0.00173,
+                    0.00012
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.05287,
+                0.07141
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.01936,
+                "ci95": [
+                  0.01778,
+                  0.02075
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.06138,
+                "ci95": [
+                  0.05287,
+                  0.07141
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.1,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.01121,
+              "net_benefit": {
+                "GALENOS_v42": 0.05031,
+                "APACHE_IVa": 0.04202,
+                "B2_LightGBM": 0.04729,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.04152
+              },
+              "primary_ci95": [
+                0.04342,
+                0.05837
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.06152,
+                "ci95": [
+                  0.05765,
+                  0.06475
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.05031,
+                "ci95": [
+                  0.04342,
+                  0.05837
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00829,
+                  "ci95_continuous": [
+                    0.00585,
+                    0.0105
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.0005,
+                  "ci95_hold_eq_act": [
+                    -0.00364,
+                    0.00238
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00303,
+                  "ci95_continuous": [
+                    0.00137,
+                    0.00478
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00576,
+                  "ci95_hold_eq_act": [
+                    -0.00723,
+                    -0.00397
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.03352,
+                0.05114
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.05273,
+                "ci95": [
+                  0.04948,
+                  0.05562
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.04152,
+                "ci95": [
+                  0.03352,
+                  0.05114
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.15,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.07069,
+              "net_benefit": {
+                "GALENOS_v42": 0.04109,
+                "APACHE_IVa": 0.03135,
+                "B2_LightGBM": 0.03721,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.02369
+              },
+              "primary_ci95": [
+                0.03463,
+                0.04849
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.11178,
+                "ci95": [
+                  0.10648,
+                  0.11631
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.04109,
+                "ci95": [
+                  0.03463,
+                  0.04849
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00974,
+                  "ci95_continuous": [
+                    0.00649,
+                    0.01256
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00766,
+                  "ci95_hold_eq_act": [
+                    -0.01259,
+                    -0.00329
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00388,
+                  "ci95_continuous": [
+                    0.00177,
+                    0.00599
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01352,
+                  "ci95_hold_eq_act": [
+                    -0.01595,
+                    -0.0112
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.01575,
+                0.03313
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.09438,
+                "ci95": [
+                  0.08924,
+                  0.09852
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.02369,
+                "ci95": [
+                  0.01575,
+                  0.03313
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.2,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.13761,
+              "net_benefit": {
+                "GALENOS_v42": 0.03401,
+                "APACHE_IVa": 0.0229,
+                "B2_LightGBM": 0.0296,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.0062
+              },
+              "primary_ci95": [
+                0.02816,
+                0.04073
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.17162,
+                "ci95": [
+                  0.16494,
+                  0.17748
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.03401,
+                "ci95": [
+                  0.02816,
+                  0.04073
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01112,
+                  "ci95_continuous": [
+                    0.00782,
+                    0.01454
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.0167,
+                  "ci95_hold_eq_act": [
+                    -0.02364,
+                    -0.00989
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00441,
+                  "ci95_continuous": [
+                    0.0028,
+                    0.00622
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.0234,
+                  "ci95_hold_eq_act": [
+                    -0.02758,
+                    -0.01917
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.00242,
+                0.01612
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.1438,
+                "ci95": [
+                  0.13634,
+                  0.14976
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.0062,
+                "ci95": [
+                  -0.00242,
+                  0.01612
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.25,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.21345,
+              "net_benefit": {
+                "GALENOS_v42": 0.02787,
+                "APACHE_IVa": 0.01642,
+                "B2_LightGBM": 0.02366,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.01187
+              },
+              "primary_ci95": [
+                0.02253,
+                0.03405
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.24131,
+                "ci95": [
+                  0.2328,
+                  0.24875
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02787,
+                "ci95": [
+                  0.02253,
+                  0.03405
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01145,
+                  "ci95_continuous": [
+                    0.00797,
+                    0.01528
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02829,
+                  "ci95_hold_eq_act": [
+                    -0.03699,
+                    -0.01931
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00421,
+                  "ci95_continuous": [
+                    0.00247,
+                    0.00618
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.03553,
+                  "ci95_hold_eq_act": [
+                    -0.04154,
+                    -0.02926
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.02164,
+                -0.00113
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.20158,
+                "ci95": [
+                  0.19164,
+                  0.20954
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.01187,
+                "ci95": [
+                  -0.02164,
+                  -0.00113
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.3,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.30012,
+              "net_benefit": {
+                "GALENOS_v42": 0.02351,
+                "APACHE_IVa": 0.01227,
+                "B2_LightGBM": 0.01882,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.03049
+              },
+              "primary_ci95": [
+                0.01865,
+                0.02936
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.32364,
+                "ci95": [
+                  0.31379,
+                  0.33222
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02351,
+                "ci95": [
+                  0.01865,
+                  0.02936
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01124,
+                  "ci95_continuous": [
+                    0.0079,
+                    0.01495
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04277,
+                  "ci95_hold_eq_act": [
+                    -0.05374,
+                    -0.03168
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.0047,
+                  "ci95_continuous": [
+                    0.00285,
+                    0.00695
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04931,
+                  "ci95_hold_eq_act": [
+                    -0.05728,
+                    -0.04123
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.04178,
+                -0.01853
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.26963,
+                "ci95": [
+                  0.25736,
+                  0.27951
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.03049,
+                "ci95": [
+                  -0.04178,
+                  -0.01853
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.4,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.51681,
+              "net_benefit": {
+                "GALENOS_v42": 0.01618,
+                "APACHE_IVa": 0.00381,
+                "B2_LightGBM": 0.01249,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.07386
+              },
+              "primary_ci95": [
+                0.01254,
+                0.02044
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.53299,
+                "ci95": [
+                  0.5188,
+                  0.54493
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01618,
+                "ci95": [
+                  0.01254,
+                  0.02044
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01237,
+                  "ci95_continuous": [
+                    0.00877,
+                    0.01596
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.07767,
+                  "ci95_hold_eq_act": [
+                    -0.09401,
+                    -0.06208
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00369,
+                  "ci95_continuous": [
+                    0.00216,
+                    0.00561
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.08635,
+                  "ci95_hold_eq_act": [
+                    -0.10056,
+                    -0.07317
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.08999,
+                -0.05803
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.44295,
+                "ci95": [
+                  0.42455,
+                  0.45834
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.07386,
+                "ci95": [
+                  -0.08999,
+                  -0.05803
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.5,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.82017,
+              "net_benefit": {
+                "GALENOS_v42": 0.01175,
+                "APACHE_IVa": -0.00041,
+                "B2_LightGBM": 0.00804,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.13008
+              },
+              "primary_ci95": [
+                0.00893,
+                0.01499
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.83192,
+                "ci95": [
+                  0.8134,
+                  0.84758
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01175,
+                "ci95": [
+                  0.00893,
+                  0.01499
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01216,
+                  "ci95_continuous": [
+                    0.00842,
+                    0.01582
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.12967,
+                  "ci95_hold_eq_act": [
+                    -0.15478,
+                    -0.10673
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00371,
+                  "ci95_continuous": [
+                    0.0022,
+                    0.00536
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.13812,
+                  "ci95_hold_eq_act": [
+                    -0.16035,
+                    -0.11708
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.15469,
+                -0.10753
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.69009,
+                "ci95": [
+                  0.66209,
+                  0.7132
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.13008,
+                "ci95": [
+                  -0.15469,
+                  -0.10753
+                ],
+                "ci_low_gt_0": false
+              }
+            }
+          ]
+        },
+        "operating_points": [
+          {
+            "threshold_pt": 0.05,
+            "policy": "continuous",
+            "action_rate": 0.3866,
+            "alerts_per_100": 38.66,
+            "sensitivity": 0.8908,
+            "specificity": 0.6629,
+            "ppv": 0.2062,
+            "npv": 0.9841,
+            "nne": 4.85,
+            "counts_p7_safe": {
+              "tp": 3591,
+              "fp": 13821,
+              "fn": 440,
+              "tn": 27184
+            }
+          },
+          {
+            "threshold_pt": 0.05,
+            "policy": "hold_eq_act",
+            "action_rate": 0.4862,
+            "alerts_per_100": 48.62,
+            "sensitivity": 0.9164,
+            "specificity": 0.5561,
+            "ppv": 0.1687,
+            "npv": 0.9854,
+            "nne": 5.93,
+            "counts_p7_safe": {
+              "tp": 3694,
+              "fp": 18202,
+              "fn": 337,
+              "tn": 22803
+            }
+          },
+          {
+            "threshold_pt": 0.1,
+            "policy": "continuous",
+            "action_rate": 0.25,
+            "alerts_per_100": 25.0,
+            "sensitivity": 0.773,
+            "specificity": 0.8014,
+            "ppv": 0.2768,
+            "npv": 0.9729,
+            "nne": 3.61,
+            "counts_p7_safe": {
+              "tp": 3116,
+              "fp": 8142,
+              "fn": 915,
+              "tn": 32863
+            }
+          },
+          {
+            "threshold_pt": 0.1,
+            "policy": "hold_eq_act",
+            "action_rate": 0.3799,
+            "alerts_per_100": 37.99,
+            "sensitivity": 0.8298,
+            "specificity": 0.6644,
+            "ppv": 0.1955,
+            "npv": 0.9754,
+            "nne": 5.11,
+            "counts_p7_safe": {
+              "tp": 3345,
+              "fp": 13762,
+              "fn": 686,
+              "tn": 27243
+            }
+          },
+          {
+            "threshold_pt": 0.2,
+            "policy": "continuous",
+            "action_rate": 0.1428,
+            "alerts_per_100": 14.28,
+            "sensitivity": 0.6105,
+            "specificity": 0.9032,
+            "ppv": 0.3827,
+            "npv": 0.9593,
+            "nne": 2.61,
+            "counts_p7_safe": {
+              "tp": 2461,
+              "fp": 3970,
+              "fn": 1570,
+              "tn": 37035
+            }
+          },
+          {
+            "threshold_pt": 0.2,
+            "policy": "hold_eq_act",
+            "action_rate": 0.2947,
+            "alerts_per_100": 29.47,
+            "sensitivity": 0.7008,
+            "specificity": 0.7452,
+            "ppv": 0.2128,
+            "npv": 0.962,
+            "nne": 4.7,
+            "counts_p7_safe": {
+              "tp": 2825,
+              "fp": 10448,
+              "fn": 1206,
+              "tn": 30557
+            }
+          },
+          {
+            "threshold_pt": 0.3,
+            "policy": "continuous",
+            "action_rate": 0.0926,
+            "alerts_per_100": 9.26,
+            "sensitivity": 0.4815,
+            "specificity": 0.9456,
+            "ppv": 0.4652,
+            "npv": 0.9489,
+            "nne": 2.15,
+            "counts_p7_safe": {
+              "tp": 1941,
+              "fp": 2231,
+              "fn": 2090,
+              "tn": 38774
+            }
+          },
+          {
+            "threshold_pt": 0.3,
+            "policy": "hold_eq_act",
+            "action_rate": 0.2544,
+            "alerts_per_100": 25.44,
+            "sensitivity": 0.5974,
+            "specificity": 0.7793,
+            "ppv": 0.2102,
+            "npv": 0.9517,
+            "nne": 4.76,
+            "counts_p7_safe": {
+              "tp": 2408,
+              "fp": 9048,
+              "fn": 1623,
+              "tn": 31957
+            }
+          }
+        ],
+        "hold_3x3_and_risk_coverage": {
+          "decision_threshold": 0.5,
+          "matrix_3x3": {
+            "decided_positive": {
+              "true_positive": 878,
+              "true_negative": 592,
+              "row_total": 1470,
+              "true_prevalence": 0.5973
+            },
+            "decided_negative": {
+              "true_positive": 2248,
+              "true_negative": 33180,
+              "row_total": 35428,
+              "true_prevalence": 0.0635
+            },
+            "hold_abstained": {
+              "true_positive": 905,
+              "true_negative": 7233,
+              "row_total": 8138,
+              "true_prevalence": 0.1112
+            }
+          },
+          "hold_vs_decided_enrichment": {
+            "n_total": 45036,
+            "n_hold": 8138,
+            "n_decided": 36898,
+            "hold_rate": 0.1807,
+            "true_prevalence_in_hold": 0.1112,
+            "true_prevalence_in_decided": 0.0847,
+            "prevalence_enrichment_ratio_hold_over_decided": 1.313,
+            "forced_error_rate_in_hold": 0.0897,
+            "error_rate_in_decided": 0.077,
+            "error_rate_ratio_hold_over_decided": 1.165,
+            "error_rate_ratio_cluster_ci95": [
+              1.062,
+              1.287
+            ],
+            "selective_gate_ci_low_gt_1": true,
+            "selective_gate_target_ge_3": false
+          }
+        },
+        "regional_diagnostic_galenos_vs_apache4a": {
+          "Midwest": {
+            "n_stays": 14514,
+            "n_hospitals": 20,
+            "mortality_rate": 0.0753,
+            "galenos_auroc": 0.8751,
+            "galenos_auroc_hospital_ci95": [
+              0.8629,
+              0.8862
+            ],
+            "b2_lightgbm_auroc": 0.8632,
+            "apache4a_availability_rate": 0.8397,
+            "apache4a_auroc_same_subset": 0.8349,
+            "galenos_auroc_apache4a_subset": 0.8766,
+            "delta_galenos_minus_apache4a": 0.0417,
+            "hold_rate": 0.172,
+            "calibration": {
+              "oe_ratio": 0.8892,
+              "calibration_in_the_large_intercept": -0.1736,
+              "logistic_intercept": -0.1959,
+              "calibration_slope": 0.9861,
+              "ece_15bin": 0.0102,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "Northeast": {
+            "n_stays": 3722,
+            "n_hospitals": "<10",
+            "mortality_rate": 0.1026,
+            "galenos_auroc": 0.8822,
+            "galenos_auroc_hospital_ci95": null,
+            "b2_lightgbm_auroc": 0.8785,
+            "apache4a_availability_rate": 0.6359,
+            "apache4a_auroc_same_subset": 0.8414,
+            "galenos_auroc_apache4a_subset": 0.8936,
+            "delta_galenos_minus_apache4a": 0.0522,
+            "hold_rate": 0.0962,
+            "calibration": {
+              "oe_ratio": 1.0185,
+              "calibration_in_the_large_intercept": 0.0293,
+              "logistic_intercept": 0.0397,
+              "calibration_slope": 1.0069,
+              "ece_15bin": 0.0111,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "South": {
+            "n_stays": 17638,
+            "n_hospitals": "MASKED_P7_COMPLEMENT",
+            "mortality_rate": 0.1018,
+            "galenos_auroc": 0.8746,
+            "galenos_auroc_hospital_ci95": [
+              0.8659,
+              0.8843
+            ],
+            "b2_lightgbm_auroc": 0.8641,
+            "apache4a_availability_rate": 0.7777,
+            "apache4a_auroc_same_subset": 0.8315,
+            "galenos_auroc_apache4a_subset": 0.8744,
+            "delta_galenos_minus_apache4a": 0.0429,
+            "hold_rate": 0.1847,
+            "calibration": {
+              "oe_ratio": 0.9795,
+              "calibration_in_the_large_intercept": -0.0333,
+              "logistic_intercept": -0.141,
+              "calibration_slope": 0.9267,
+              "ece_15bin": 0.0076,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "Unknown": {
+            "n_stays": 5016,
+            "n_hospitals": "<10",
+            "mortality_rate": 0.0821,
+            "galenos_auroc": 0.8707,
+            "galenos_auroc_hospital_ci95": [
+              0.8456,
+              0.8839
+            ],
+            "b2_lightgbm_auroc": 0.872,
+            "apache4a_availability_rate": 0.6744,
+            "apache4a_auroc_same_subset": 0.837,
+            "galenos_auroc_apache4a_subset": 0.8766,
+            "delta_galenos_minus_apache4a": 0.0396,
+            "hold_rate": 0.1657,
+            "calibration": {
+              "oe_ratio": 0.8115,
+              "calibration_in_the_large_intercept": -0.3199,
+              "logistic_intercept": -0.408,
+              "calibration_slope": 0.9358,
+              "ece_15bin": 0.0197,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "West": {
+            "n_stays": 4146,
+            "n_hospitals": 13,
+            "mortality_rate": 0.0839,
+            "galenos_auroc": 0.8215,
+            "galenos_auroc_hospital_ci95": [
+              0.7953,
+              0.8634
+            ],
+            "b2_lightgbm_auroc": 0.8118,
+            "apache4a_availability_rate": 0.6165,
+            "apache4a_auroc_same_subset": 0.8488,
+            "galenos_auroc_apache4a_subset": 0.8319,
+            "delta_galenos_minus_apache4a": -0.0169,
+            "hold_rate": 0.2885,
+            "calibration": {
+              "oe_ratio": 0.8885,
+              "calibration_in_the_large_intercept": -0.1825,
+              "logistic_intercept": -0.569,
+              "calibration_slope": 0.7527,
+              "ece_15bin": 0.025,
+              "pre_dca_calibration_gate_pass": false
+            },
+            "flag": "FRAGILE"
+          }
+        },
+        "west_vs_non_west_top15_missingness_deltas": [
+          {
+            "feature": "gcs_motor_min",
+            "west_missing_rate": 0.7202,
+            "non_west_missing_rate": 0.2624,
+            "delta_west_minus_non_west": 0.4578
+          },
+          {
+            "feature": "urine_24h_ml",
+            "west_missing_rate": 0.5888,
+            "non_west_missing_rate": 0.2663,
+            "delta_west_minus_non_west": 0.3224
+          },
+          {
+            "feature": "urine_first6h_ml",
+            "west_missing_rate": 0.5888,
+            "non_west_missing_rate": 0.2663,
+            "delta_west_minus_non_west": 0.3224
+          },
+          {
+            "feature": "gcs_min",
+            "west_missing_rate": 0.4889,
+            "non_west_missing_rate": 0.2529,
+            "delta_west_minus_non_west": 0.236
+          },
+          {
+            "feature": "gcs_max",
+            "west_missing_rate": 0.4889,
+            "non_west_missing_rate": 0.2529,
+            "delta_west_minus_non_west": 0.236
+          },
+          {
+            "feature": "gcs_last",
+            "west_missing_rate": 0.4889,
+            "non_west_missing_rate": 0.2529,
+            "delta_west_minus_non_west": 0.236
+          },
+          {
+            "feature": "ag_max",
+            "west_missing_rate": 0.1247,
+            "non_west_missing_rate": 0.3595,
+            "delta_west_minus_non_west": -0.2348
+          },
+          {
+            "feature": "apache_score",
+            "west_missing_rate": 0.3362,
+            "non_west_missing_rate": 0.1557,
+            "delta_west_minus_non_west": 0.1805
+          },
+          {
+            "feature": "pao2_min",
+            "west_missing_rate": 0.6708,
+            "non_west_missing_rate": 0.5361,
+            "delta_west_minus_non_west": 0.1346
+          },
+          {
+            "feature": "paco2_max",
+            "west_missing_rate": 0.6705,
+            "non_west_missing_rate": 0.5518,
+            "delta_west_minus_non_west": 0.1188
+          },
+          {
+            "feature": "hco3_min",
+            "west_missing_rate": 0.1585,
+            "non_west_missing_rate": 0.0502,
+            "delta_west_minus_non_west": 0.1082
+          },
+          {
+            "feature": "hco3_last",
+            "west_missing_rate": 0.1585,
+            "non_west_missing_rate": 0.0502,
+            "delta_west_minus_non_west": 0.1082
+          },
+          {
+            "feature": "ph_min",
+            "west_missing_rate": 0.6727,
+            "non_west_missing_rate": 0.5653,
+            "delta_west_minus_non_west": 0.1074
+          },
+          {
+            "feature": "ph_max",
+            "west_missing_rate": 0.6727,
+            "non_west_missing_rate": 0.5653,
+            "delta_west_minus_non_west": 0.1074
+          },
+          {
+            "feature": "plt_min",
+            "west_missing_rate": 0.1717,
+            "non_west_missing_rate": 0.0661,
+            "delta_west_minus_non_west": 0.1056
+          }
+        ],
+        "west_mean_missing_rate_all_raw_features": 0.1511,
+        "non_west_mean_missing_rate_all_raw_features": 0.1208,
+        "hospital_random_effects_meta_all": {
+          "eligible_hospitals": 46,
+          "pooled_auroc_random_effects": 0.8685,
+          "pooled_auroc_ci95": [
+            0.8599,
+            0.8766
+          ],
+          "prediction_interval_95": [
+            0.8455,
+            0.8885
+          ],
+          "tau2_logit": 0.0073,
+          "i2_percent": 12.51,
+          "hospital_auroc_quantiles_p10_p50_p90": [
+            0.7978,
+            0.8749,
+            0.9157
+          ]
+        },
+        "hospital_random_effects_meta_west_redaction_note": "Withheld completely under P7 (<10) because eligible West hospitals are <10 and random-effects PI/CI/tau2/df=k-2 statistics allow exact algebraic recovery of k."
+      },
+      "ICU_Mortality_24h": {
+        "endpoint": "ICU_Mortality_24h",
+        "parity_vs_sealed_S20261216_5355": {
+          "sealed_auroc": 0.8996,
+          "replayed_auroc": 0.8995,
+          "delta_auroc": -0.00013,
+          "sealed_brier": 0.034,
+          "replayed_brier": 0.034,
+          "delta_brier": 1e-05,
+          "sealed_ece": 0.0075,
+          "replayed_ece": 0.0074,
+          "delta_ece": -0.00012,
+          "sealed_hold_rate": 0.2266,
+          "replayed_hold_rate": 0.2171,
+          "delta_hold_rate": -0.00953,
+          "parity_within_0005": true
+        },
+        "calibration_audit": {
+          "oe_ratio": 0.8637,
+          "calibration_in_the_large_intercept": -0.2152,
+          "logistic_intercept": -0.3163,
+          "calibration_slope": 0.9436,
+          "ece_15bin": 0.0074,
+          "pre_dca_calibration_gate_pass": true
+        },
+        "dca_full_cohort": {
+          "n_records": 45036,
+          "n_clusters": 62,
+          "prevalence": 0.04676,
+          "n_bootstrap_draws": 2000,
+          "primary_model": "GALENOS_v42",
+          "hold_eq_act_strategy": "GALENOS_v42_HOLD_EQ_ACT",
+          "curve": [
+            {
+              "threshold_pt": 0.02,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.02731,
+              "net_benefit": {
+                "GALENOS_v42": 0.0363,
+                "B2_LightGBM": 0.03603,
+                "B3_XGBoost_CUDA": 0.03567,
+                "B4_CatBoost_GPU": 0.03453,
+                "B1_LogReg_L2": 0.03436,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.03485
+              },
+              "primary_ci95": [
+                0.0285,
+                0.04413
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.00899,
+                "ci95": [
+                  0.00789,
+                  0.00999
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.0363,
+                "ci95": [
+                  0.0285,
+                  0.04413
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00028,
+                  "ci95_continuous": [
+                    -0.00016,
+                    0.00067
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.00117,
+                  "ci95_hold_eq_act": [
+                    -0.00156,
+                    -0.00077
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00063,
+                  "ci95_continuous": [
+                    8e-05,
+                    0.00113
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00082,
+                  "ci95_hold_eq_act": [
+                    -0.00132,
+                    -0.0003
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.00177,
+                  "ci95_continuous": [
+                    0.00098,
+                    0.00257
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00032,
+                  "ci95_hold_eq_act": [
+                    -0.00029,
+                    0.00101
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.02681,
+                0.04303
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.00754,
+                "ci95": [
+                  0.00656,
+                  0.00842
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.03485,
+                "ci95": [
+                  0.02681,
+                  0.04303
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.05,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.00341,
+              "net_benefit": {
+                "GALENOS_v42": 0.02901,
+                "B2_LightGBM": 0.028,
+                "B3_XGBoost_CUDA": 0.02722,
+                "B4_CatBoost_GPU": 0.02204,
+                "B1_LogReg_L2": 0.02672,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.02232
+              },
+              "primary_ci95": [
+                0.022,
+                0.03601
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.03242,
+                "ci95": [
+                  0.03032,
+                  0.03435
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02901,
+                "ci95": [
+                  0.022,
+                  0.03601
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00101,
+                  "ci95_continuous": [
+                    0.0001,
+                    0.00209
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00568,
+                  "ci95_hold_eq_act": [
+                    -0.00654,
+                    -0.00487
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00179,
+                  "ci95_continuous": [
+                    0.0008,
+                    0.00289
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.0049,
+                  "ci95_hold_eq_act": [
+                    -0.00588,
+                    -0.00402
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.00697,
+                  "ci95_continuous": [
+                    0.00427,
+                    0.0102
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00028,
+                  "ci95_hold_eq_act": [
+                    -0.00145,
+                    0.00252
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.0148,
+                0.03019
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.02573,
+                "ci95": [
+                  0.02355,
+                  0.02772
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.02232,
+                "ci95": [
+                  0.0148,
+                  0.03019
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.1,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.05915,
+              "net_benefit": {
+                "GALENOS_v42": 0.02184,
+                "B2_LightGBM": 0.02106,
+                "B3_XGBoost_CUDA": 0.02002,
+                "B4_CatBoost_GPU": 0.01059,
+                "B1_LogReg_L2": 0.0196,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.00464
+              },
+              "primary_ci95": [
+                0.0159,
+                0.02814
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.08099,
+                "ci95": [
+                  0.07739,
+                  0.08447
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02184,
+                "ci95": [
+                  0.0159,
+                  0.02814
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00078,
+                  "ci95_continuous": [
+                    2e-05,
+                    0.00141
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01641,
+                  "ci95_hold_eq_act": [
+                    -0.01924,
+                    -0.01367
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00182,
+                  "ci95_continuous": [
+                    0.00104,
+                    0.0026
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01538,
+                  "ci95_hold_eq_act": [
+                    -0.01817,
+                    -0.01269
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01125,
+                  "ci95_continuous": [
+                    0.00689,
+                    0.01654
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00594,
+                  "ci95_hold_eq_act": [
+                    -0.00887,
+                    -0.00259
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.0028,
+                0.01284
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.0638,
+                "ci95": [
+                  0.05917,
+                  0.06777
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.00464,
+                "ci95": [
+                  -0.0028,
+                  0.01284
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.15,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.12146,
+              "net_benefit": {
+                "GALENOS_v42": 0.01754,
+                "B2_LightGBM": 0.0161,
+                "B3_XGBoost_CUDA": 0.01566,
+                "B4_CatBoost_GPU": 0.0046,
+                "B1_LogReg_L2": 0.01515,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.01246
+              },
+              "primary_ci95": [
+                0.01231,
+                0.0231
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.13899,
+                "ci95": [
+                  0.13397,
+                  0.14381
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01754,
+                "ci95": [
+                  0.01231,
+                  0.0231
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00143,
+                  "ci95_continuous": [
+                    0.00066,
+                    0.00214
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02857,
+                  "ci95_hold_eq_act": [
+                    -0.03367,
+                    -0.0237
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00188,
+                  "ci95_continuous": [
+                    0.00098,
+                    0.00274
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02812,
+                  "ci95_hold_eq_act": [
+                    -0.03306,
+                    -0.02346
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01293,
+                  "ci95_continuous": [
+                    0.00757,
+                    0.01974
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.01706,
+                  "ci95_hold_eq_act": [
+                    -0.02093,
+                    -0.01351
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.02086,
+                -0.00339
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.109,
+                "ci95": [
+                  0.1019,
+                  0.11512
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.01246,
+                "ci95": [
+                  -0.02086,
+                  -0.00339
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.2,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.19155,
+              "net_benefit": {
+                "GALENOS_v42": 0.01422,
+                "B2_LightGBM": 0.01253,
+                "B3_XGBoost_CUDA": 0.01213,
+                "B4_CatBoost_GPU": 0.00158,
+                "B1_LogReg_L2": 0.01203,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.03049
+              },
+              "primary_ci95": [
+                0.00941,
+                0.01931
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.20577,
+                "ci95": [
+                  0.19974,
+                  0.21161
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01422,
+                "ci95": [
+                  0.00941,
+                  0.01931
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00169,
+                  "ci95_continuous": [
+                    0.00107,
+                    0.00243
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04302,
+                  "ci95_hold_eq_act": [
+                    -0.05103,
+                    -0.03556
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00209,
+                  "ci95_continuous": [
+                    0.00144,
+                    0.00274
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04263,
+                  "ci95_hold_eq_act": [
+                    -0.05057,
+                    -0.03531
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01265,
+                  "ci95_continuous": [
+                    0.00717,
+                    0.01937
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.03207,
+                  "ci95_hold_eq_act": [
+                    -0.03721,
+                    -0.02796
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.0407,
+                -0.01959
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.16105,
+                "ci95": [
+                  0.15118,
+                  0.16945
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.03049,
+                "ci95": [
+                  -0.0407,
+                  -0.01959
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.25,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.27098,
+              "net_benefit": {
+                "GALENOS_v42": 0.01168,
+                "B2_LightGBM": 0.01031,
+                "B3_XGBoost_CUDA": 0.01022,
+                "B4_CatBoost_GPU": -6e-05,
+                "B1_LogReg_L2": 0.00977,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.04984
+              },
+              "primary_ci95": [
+                0.00731,
+                0.01627
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.28266,
+                "ci95": [
+                  0.27513,
+                  0.28969
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01168,
+                "ci95": [
+                  0.00731,
+                  0.01627
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00137,
+                  "ci95_continuous": [
+                    0.00083,
+                    0.00202
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.06015,
+                  "ci95_hold_eq_act": [
+                    -0.07148,
+                    -0.04993
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00146,
+                  "ci95_continuous": [
+                    0.00083,
+                    0.00215
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.06006,
+                  "ci95_hold_eq_act": [
+                    -0.07125,
+                    -0.04987
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.01174,
+                  "ci95_continuous": [
+                    0.00616,
+                    0.01866
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04978,
+                  "ci95_hold_eq_act": [
+                    -0.0575,
+                    -0.04312
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.06266,
+                -0.03641
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.22114,
+                "ci95": [
+                  0.20791,
+                  0.23237
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.04984,
+                "ci95": [
+                  -0.06266,
+                  -0.03641
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.3,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.36177,
+              "net_benefit": {
+                "GALENOS_v42": 0.0097,
+                "B2_LightGBM": 0.00847,
+                "B3_XGBoost_CUDA": 0.00834,
+                "B4_CatBoost_GPU": -0.0008,
+                "B1_LogReg_L2": 0.00824,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.07114
+              },
+              "primary_ci95": [
+                0.00579,
+                0.01383
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.37147,
+                "ci95": [
+                  0.36283,
+                  0.37988
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.0097,
+                "ci95": [
+                  0.00579,
+                  0.01383
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00123,
+                  "ci95_continuous": [
+                    0.00039,
+                    0.00207
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.07961,
+                  "ci95_hold_eq_act": [
+                    -0.09437,
+                    -0.0662
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00136,
+                  "ci95_continuous": [
+                    0.00074,
+                    0.0021
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.07948,
+                  "ci95_hold_eq_act": [
+                    -0.09426,
+                    -0.06608
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.0105,
+                  "ci95_continuous": [
+                    0.00558,
+                    0.01667
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.07034,
+                  "ci95_hold_eq_act": [
+                    -0.08174,
+                    -0.0604
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.08715,
+                -0.05527
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.29063,
+                "ci95": [
+                  0.27385,
+                  0.305
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.07114,
+                "ci95": [
+                  -0.08715,
+                  -0.05527
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.4,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.58873,
+              "net_benefit": {
+                "GALENOS_v42": 0.00653,
+                "B2_LightGBM": 0.00588,
+                "B3_XGBoost_CUDA": 0.00586,
+                "B4_CatBoost_GPU": -0.00191,
+                "B1_LogReg_L2": 0.00543,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.12264
+              },
+              "primary_ci95": [
+                0.00334,
+                0.01004
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.59526,
+                "ci95": [
+                  0.58356,
+                  0.60649
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.00653,
+                "ci95": [
+                  0.00334,
+                  0.01004
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00064,
+                  "ci95_continuous": [
+                    -2e-05,
+                    0.00131
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.12853,
+                  "ci95_hold_eq_act": [
+                    -0.1526,
+                    -0.10679
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00067,
+                  "ci95_continuous": [
+                    -4e-05,
+                    0.00148
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.1285,
+                  "ci95_hold_eq_act": [
+                    -0.15233,
+                    -0.10721
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.00844,
+                  "ci95_continuous": [
+                    0.00427,
+                    0.01339
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.12073,
+                  "ci95_hold_eq_act": [
+                    -0.14144,
+                    -0.1018
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.14738,
+                -0.09966
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.46609,
+                "ci95": [
+                  0.43988,
+                  0.48799
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.12264,
+                "ci95": [
+                  -0.14738,
+                  -0.09966
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.5,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.90647,
+              "net_benefit": {
+                "GALENOS_v42": 0.00446,
+                "B2_LightGBM": 0.00442,
+                "B3_XGBoost_CUDA": 0.00415,
+                "B4_CatBoost_GPU": -0.00304,
+                "B1_LogReg_L2": 0.00275,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.1928
+              },
+              "primary_ci95": [
+                0.00203,
+                0.00717
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.91094,
+                "ci95": [
+                  0.89575,
+                  0.92541
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.00446,
+                "ci95": [
+                  0.00203,
+                  0.00717
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "B2_LightGBM": {
+                  "delta_continuous": 4e-05,
+                  "ci95_continuous": [
+                    -0.00057,
+                    0.0006
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.19722,
+                  "ci95_hold_eq_act": [
+                    -0.23384,
+                    -0.16403
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B3_XGBoost_CUDA": {
+                  "delta_continuous": 0.00031,
+                  "ci95_continuous": [
+                    -0.00051,
+                    0.00108
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.19695,
+                  "ci95_hold_eq_act": [
+                    -0.23319,
+                    -0.16389
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B4_CatBoost_GPU": {
+                  "delta_continuous": 0.00751,
+                  "ci95_continuous": [
+                    0.0038,
+                    0.01152
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.18976,
+                  "ci95_hold_eq_act": [
+                    -0.22385,
+                    -0.15913
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.22977,
+                -0.15917
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.71367,
+                "ci95": [
+                  0.67489,
+                  0.74636
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.1928,
+                "ci95": [
+                  -0.22977,
+                  -0.15917
+                ],
+                "ci_low_gt_0": false
+              }
+            }
+          ]
+        },
+        "dca_apache4a_matched_subset": {
+          "n_records": 36675,
+          "n_clusters": "MASKED_P7_COMPLEMENT",
+          "prevalence": 0.05039,
+          "n_bootstrap_draws": 2000,
+          "primary_model": "GALENOS_v42",
+          "hold_eq_act_strategy": "GALENOS_v42_HOLD_EQ_ACT",
+          "curve": [
+            {
+              "threshold_pt": 0.02,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.03101,
+              "net_benefit": {
+                "GALENOS_v42": 0.03961,
+                "APACHE_IVa": 0.03704,
+                "B2_LightGBM": 0.03929,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.03827
+              },
+              "primary_ci95": [
+                0.02957,
+                0.04897
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.0086,
+                "ci95": [
+                  0.0074,
+                  0.0097
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.03961,
+                "ci95": [
+                  0.02957,
+                  0.04897
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00257,
+                  "ci95_continuous": [
+                    0.00162,
+                    0.00333
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": 0.00122,
+                  "ci95_hold_eq_act": [
+                    0.00027,
+                    0.0021
+                  ],
+                  "ci_low_gt_0_hold_eq_act": true
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00033,
+                  "ci95_continuous": [
+                    -0.00015,
+                    0.00072
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.00102,
+                  "ci95_hold_eq_act": [
+                    -0.00147,
+                    -0.00062
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.02787,
+                0.048
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.00726,
+                "ci95": [
+                  0.00627,
+                  0.00811
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.03827,
+                "ci95": [
+                  0.02787,
+                  0.048
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.05,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": 0.00041,
+              "net_benefit": {
+                "GALENOS_v42": 0.03204,
+                "APACHE_IVa": 0.0268,
+                "B2_LightGBM": 0.03091,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.02551
+              },
+              "primary_ci95": [
+                0.02309,
+                0.04045
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.03163,
+                "ci95": [
+                  0.02921,
+                  0.03395
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.03204,
+                "ci95": [
+                  0.02309,
+                  0.04045
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00523,
+                  "ci95_continuous": [
+                    0.00391,
+                    0.00636
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00129,
+                  "ci95_hold_eq_act": [
+                    -0.00328,
+                    0.00061
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00113,
+                  "ci95_continuous": [
+                    0.00013,
+                    0.00218
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00539,
+                  "ci95_hold_eq_act": [
+                    -0.00632,
+                    -0.00447
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                0.0157,
+                0.0347
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.02511,
+                "ci95": [
+                  0.02286,
+                  0.0271
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.02551,
+                "ci95": [
+                  0.0157,
+                  0.0347
+                ],
+                "ci_low_gt_0": true
+              }
+            },
+            {
+              "threshold_pt": 0.1,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.05512,
+              "net_benefit": {
+                "GALENOS_v42": 0.02427,
+                "APACHE_IVa": 0.01711,
+                "B2_LightGBM": 0.02367,
+                "GALENOS_v42_HOLD_EQ_ACT": 0.00752
+              },
+              "primary_ci95": [
+                0.0166,
+                0.03168
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.07939,
+                "ci95": [
+                  0.07509,
+                  0.08374
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.02427,
+                "ci95": [
+                  0.0166,
+                  0.03168
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00716,
+                  "ci95_continuous": [
+                    0.00548,
+                    0.00898
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.00959,
+                  "ci95_hold_eq_act": [
+                    -0.01362,
+                    -0.00529
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.0006,
+                  "ci95_continuous": [
+                    -0.00023,
+                    0.00132
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.01615,
+                  "ci95_hold_eq_act": [
+                    -0.01888,
+                    -0.01317
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.00175,
+                0.01685
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.06264,
+                "ci95": [
+                  0.05822,
+                  0.0667
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": 0.00752,
+                "ci95": [
+                  -0.00175,
+                  0.01685
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.15,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.11719,
+              "net_benefit": {
+                "GALENOS_v42": 0.01951,
+                "APACHE_IVa": 0.01049,
+                "B2_LightGBM": 0.01825,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.0098
+              },
+              "primary_ci95": [
+                0.01287,
+                0.02611
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.1367,
+                "ci95": [
+                  0.13088,
+                  0.14268
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01951,
+                "ci95": [
+                  0.01287,
+                  0.02611
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00902,
+                  "ci95_continuous": [
+                    0.00711,
+                    0.01114
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02029,
+                  "ci95_hold_eq_act": [
+                    -0.02614,
+                    -0.01369
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00126,
+                  "ci95_continuous": [
+                    0.00053,
+                    0.00196
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.02805,
+                  "ci95_hold_eq_act": [
+                    -0.03286,
+                    -0.02301
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.01924,
+                0.00038
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.10739,
+                "ci95": [
+                  0.10034,
+                  0.1137
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.0098,
+                "ci95": [
+                  -0.01924,
+                  0.00038
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.2,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.18701,
+              "net_benefit": {
+                "GALENOS_v42": 0.01582,
+                "APACHE_IVa": 0.00653,
+                "B2_LightGBM": 0.01433,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.02801
+              },
+              "primary_ci95": [
+                0.00993,
+                0.02166
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.20284,
+                "ci95": [
+                  0.19572,
+                  0.2102
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01582,
+                "ci95": [
+                  0.00993,
+                  0.02166
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00929,
+                  "ci95_continuous": [
+                    0.00753,
+                    0.01117
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.03454,
+                  "ci95_hold_eq_act": [
+                    -0.04307,
+                    -0.02564
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00149,
+                  "ci95_continuous": [
+                    0.00089,
+                    0.00224
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.04234,
+                  "ci95_hold_eq_act": [
+                    -0.04981,
+                    -0.03488
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.03883,
+                -0.01622
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.159,
+                "ci95": [
+                  0.14906,
+                  0.16745
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.02801,
+                "ci95": [
+                  -0.03883,
+                  -0.01622
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.25,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.26615,
+              "net_benefit": {
+                "GALENOS_v42": 0.01312,
+                "APACHE_IVa": 0.00332,
+                "B2_LightGBM": 0.01202,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.04733
+              },
+              "primary_ci95": [
+                0.00774,
+                0.01851
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.27927,
+                "ci95": [
+                  0.27082,
+                  0.28799
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01312,
+                "ci95": [
+                  0.00774,
+                  0.01851
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.00981,
+                  "ci95_continuous": [
+                    0.00782,
+                    0.01171
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.05064,
+                  "ci95_hold_eq_act": [
+                    -0.06217,
+                    -0.03887
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00111,
+                  "ci95_continuous": [
+                    0.00047,
+                    0.00179
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.05934,
+                  "ci95_hold_eq_act": [
+                    -0.07003,
+                    -0.04901
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.06018,
+                -0.03304
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.21882,
+                "ci95": [
+                  0.20614,
+                  0.22998
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.04733,
+                "ci95": [
+                  -0.06018,
+                  -0.03304
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.3,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.35659,
+              "net_benefit": {
+                "GALENOS_v42": 0.01098,
+                "APACHE_IVa": 0.00049,
+                "B2_LightGBM": 0.01009,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.06859
+              },
+              "primary_ci95": [
+                0.00616,
+                0.01586
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.36756,
+                "ci95": [
+                  0.35758,
+                  0.37818
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.01098,
+                "ci95": [
+                  0.00616,
+                  0.01586
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01049,
+                  "ci95_continuous": [
+                    0.00838,
+                    0.01251
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.06909,
+                  "ci95_hold_eq_act": [
+                    -0.08394,
+                    -0.05425
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00089,
+                  "ci95_continuous": [
+                    -0.00011,
+                    0.00186
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.07868,
+                  "ci95_hold_eq_act": [
+                    -0.09275,
+                    -0.06508
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.08397,
+                -0.0517
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.28799,
+                "ci95": [
+                  0.27136,
+                  0.30183
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.06859,
+                "ci95": [
+                  -0.08397,
+                  -0.0517
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.4,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.58269,
+              "net_benefit": {
+                "GALENOS_v42": 0.00763,
+                "APACHE_IVa": -0.00253,
+                "B2_LightGBM": 0.00699,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.11975
+              },
+              "primary_ci95": [
+                0.00389,
+                0.01155
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.59032,
+                "ci95": [
+                  0.57717,
+                  0.6045
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.00763,
+                "ci95": [
+                  0.00389,
+                  0.01155
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.01016,
+                  "ci95_continuous": [
+                    0.00802,
+                    0.01218
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.11722,
+                  "ci95_hold_eq_act": [
+                    -0.14019,
+                    -0.09475
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 0.00065,
+                  "ci95_continuous": [
+                    -0.00012,
+                    0.00144
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.12673,
+                  "ci95_hold_eq_act": [
+                    -0.14932,
+                    -0.10499
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.14273,
+                -0.09609
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.46294,
+                "ci95": [
+                  0.43758,
+                  0.48351
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.11975,
+                "ci95": [
+                  -0.14273,
+                  -0.09609
+                ],
+                "ci_low_gt_0": false
+              }
+            },
+            {
+              "threshold_pt": 0.5,
+              "treat_none_nb": 0.0,
+              "treat_all_nb": -0.89922,
+              "net_benefit": {
+                "GALENOS_v42": 0.0054,
+                "APACHE_IVa": -0.0039,
+                "B2_LightGBM": 0.00532,
+                "GALENOS_v42_HOLD_EQ_ACT": -0.18928
+              },
+              "primary_ci95": [
+                0.00242,
+                0.00848
+              ],
+              "delta_nb_primary_vs_treat_all": {
+                "delta": 0.90462,
+                "ci95": [
+                  0.88766,
+                  0.92335
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_primary_vs_treat_none": {
+                "delta": 0.0054,
+                "ci95": [
+                  0.00242,
+                  0.00848
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_vs_comparators": {
+                "APACHE_IVa": {
+                  "delta_continuous": 0.0093,
+                  "ci95_continuous": [
+                    0.00676,
+                    0.01182
+                  ],
+                  "ci_low_gt_0_continuous": true,
+                  "delta_hold_eq_act": -0.18539,
+                  "ci95_hold_eq_act": [
+                    -0.22063,
+                    -0.15125
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                },
+                "B2_LightGBM": {
+                  "delta_continuous": 8e-05,
+                  "ci95_continuous": [
+                    -0.00073,
+                    0.00076
+                  ],
+                  "ci_low_gt_0_continuous": false,
+                  "delta_hold_eq_act": -0.1946,
+                  "ci95_hold_eq_act": [
+                    -0.22914,
+                    -0.16126
+                  ],
+                  "ci_low_gt_0_hold_eq_act": false
+                }
+              },
+              "primary_hold_eq_act_ci95": [
+                -0.22423,
+                -0.15441
+              ],
+              "delta_nb_hold_eq_act_vs_treat_all": {
+                "delta": 0.70994,
+                "ci95": [
+                  0.67201,
+                  0.74064
+                ],
+                "ci_low_gt_0": true
+              },
+              "delta_nb_hold_eq_act_vs_treat_none": {
+                "delta": -0.18928,
+                "ci95": [
+                  -0.22423,
+                  -0.15441
+                ],
+                "ci_low_gt_0": false
+              }
+            }
+          ]
+        },
+        "operating_points": [
+          {
+            "threshold_pt": 0.05,
+            "policy": "continuous",
+            "action_rate": 0.2184,
+            "alerts_per_100": 21.84,
+            "sensitivity": 0.8229,
+            "specificity": 0.8113,
+            "ppv": 0.1762,
+            "npv": 0.9894,
+            "nne": 5.68,
+            "counts_p7_safe": {
+              "tp": 1733,
+              "fp": 8103,
+              "fn": 373,
+              "tn": 34827
+            }
+          },
+          {
+            "threshold_pt": 0.05,
+            "policy": "hold_eq_act",
+            "action_rate": 0.3961,
+            "alerts_per_100": 39.61,
+            "sensitivity": 0.877,
+            "specificity": 0.6275,
+            "ppv": 0.1035,
+            "npv": 0.9905,
+            "nne": 9.66,
+            "counts_p7_safe": {
+              "tp": 1847,
+              "fp": 15993,
+              "fn": 259,
+              "tn": 26937
+            }
+          },
+          {
+            "threshold_pt": 0.1,
+            "policy": "continuous",
+            "action_rate": 0.131,
+            "alerts_per_100": 13.1,
+            "sensitivity": 0.7004,
+            "specificity": 0.897,
+            "ppv": 0.2501,
+            "npv": 0.9839,
+            "nne": 4.0,
+            "counts_p7_safe": {
+              "tp": 1475,
+              "fp": 4423,
+              "fn": 631,
+              "tn": 38507
+            }
+          },
+          {
+            "threshold_pt": 0.1,
+            "policy": "hold_eq_act",
+            "action_rate": 0.3261,
+            "alerts_per_100": 32.61,
+            "sensitivity": 0.7868,
+            "specificity": 0.6965,
+            "ppv": 0.1128,
+            "npv": 0.9852,
+            "nne": 8.86,
+            "counts_p7_safe": {
+              "tp": 1657,
+              "fp": 13031,
+              "fn": 449,
+              "tn": 29899
+            }
+          },
+          {
+            "threshold_pt": 0.2,
+            "policy": "continuous",
+            "action_rate": 0.0705,
+            "alerts_per_100": 7.05,
+            "sensitivity": 0.5446,
+            "specificity": 0.9528,
+            "ppv": 0.3615,
+            "npv": 0.9771,
+            "nne": 2.77,
+            "counts_p7_safe": {
+              "tp": 1147,
+              "fp": 2026,
+              "fn": 959,
+              "tn": 40904
+            }
+          },
+          {
+            "threshold_pt": 0.2,
+            "policy": "hold_eq_act",
+            "action_rate": 0.2752,
+            "alerts_per_100": 27.52,
+            "sensitivity": 0.6553,
+            "specificity": 0.7435,
+            "ppv": 0.1114,
+            "npv": 0.9778,
+            "nne": 8.98,
+            "counts_p7_safe": {
+              "tp": 1380,
+              "fp": 11013,
+              "fn": 726,
+              "tn": 31917
+            }
+          },
+          {
+            "threshold_pt": 0.3,
+            "policy": "continuous",
+            "action_rate": 0.0454,
+            "alerts_per_100": 4.54,
+            "sensitivity": 0.4364,
+            "specificity": 0.9738,
+            "ppv": 0.4496,
+            "npv": 0.9724,
+            "nne": 2.22,
+            "counts_p7_safe": {
+              "tp": 919,
+              "fp": 1125,
+              "fn": 1187,
+              "tn": 41805
+            }
+          },
+          {
+            "threshold_pt": 0.3,
+            "policy": "hold_eq_act",
+            "action_rate": 0.2533,
+            "alerts_per_100": 25.33,
+            "sensitivity": 0.5603,
+            "specificity": 0.7617,
+            "ppv": 0.1034,
+            "npv": 0.9725,
+            "nne": 9.67,
+            "counts_p7_safe": {
+              "tp": 1180,
+              "fp": 10229,
+              "fn": 926,
+              "tn": 32701
+            }
+          }
+        ],
+        "hold_3x3_and_risk_coverage": {
+          "decision_threshold": 0.5,
+          "matrix_3x3": {
+            "decided_positive": {
+              "true_positive": 396,
+              "true_negative": 295,
+              "row_total": 691,
+              "true_prevalence": 0.5731
+            },
+            "decided_negative": {
+              "true_positive": 1214,
+              "true_negative": 33355,
+              "row_total": 34569,
+              "true_prevalence": 0.0351
+            },
+            "hold_abstained": {
+              "true_positive": 496,
+              "true_negative": 9280,
+              "row_total": 9776,
+              "true_prevalence": 0.0507
+            }
+          },
+          "hold_vs_decided_enrichment": {
+            "n_total": 45036,
+            "n_hold": 9776,
+            "n_decided": 35260,
+            "hold_rate": 0.2171,
+            "true_prevalence_in_hold": 0.0507,
+            "true_prevalence_in_decided": 0.0457,
+            "prevalence_enrichment_ratio_hold_over_decided": 1.111,
+            "forced_error_rate_in_hold": 0.0405,
+            "error_rate_in_decided": 0.0428,
+            "error_rate_ratio_hold_over_decided": 0.947,
+            "error_rate_ratio_cluster_ci95": [
+              0.806,
+              1.099
+            ],
+            "selective_gate_ci_low_gt_1": false,
+            "selective_gate_target_ge_3": false
+          }
+        },
+        "regional_diagnostic_galenos_vs_apache4a": {
+          "Midwest": {
+            "n_stays": 14514,
+            "n_hospitals": 20,
+            "mortality_rate": 0.0329,
+            "galenos_auroc": 0.901,
+            "galenos_auroc_hospital_ci95": [
+              0.8922,
+              0.9116
+            ],
+            "b2_lightgbm_auroc": 0.8962,
+            "apache4a_availability_rate": 0.8944,
+            "apache4a_auroc_same_subset": 0.8611,
+            "galenos_auroc_apache4a_subset": 0.9031,
+            "delta_galenos_minus_apache4a": 0.042,
+            "hold_rate": 0.2158,
+            "calibration": {
+              "oe_ratio": 0.6986,
+              "calibration_in_the_large_intercept": -0.4968,
+              "logistic_intercept": -0.5307,
+              "calibration_slope": 0.9809,
+              "ece_15bin": 0.0142,
+              "pre_dca_calibration_gate_pass": false
+            },
+            "flag": "ADEQUATE"
+          },
+          "Northeast": {
+            "n_stays": 3722,
+            "n_hospitals": "<10",
+            "mortality_rate": 0.0618,
+            "galenos_auroc": 0.9285,
+            "galenos_auroc_hospital_ci95": null,
+            "b2_lightgbm_auroc": 0.9281,
+            "apache4a_availability_rate": 0.7047,
+            "apache4a_auroc_same_subset": 0.8622,
+            "galenos_auroc_apache4a_subset": 0.9154,
+            "delta_galenos_minus_apache4a": 0.0532,
+            "hold_rate": 0.137,
+            "calibration": {
+              "oe_ratio": 1.0727,
+              "calibration_in_the_large_intercept": 0.1073,
+              "logistic_intercept": 0.3401,
+              "calibration_slope": 1.1286,
+              "ece_15bin": 0.0079,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "South": {
+            "n_stays": 17638,
+            "n_hospitals": "MASKED_P7_COMPLEMENT",
+            "mortality_rate": 0.0537,
+            "galenos_auroc": 0.8943,
+            "galenos_auroc_hospital_ci95": [
+              0.884,
+              0.9034
+            ],
+            "b2_lightgbm_auroc": 0.8863,
+            "apache4a_availability_rate": 0.8343,
+            "apache4a_auroc_same_subset": 0.841,
+            "galenos_auroc_apache4a_subset": 0.8915,
+            "delta_galenos_minus_apache4a": 0.0505,
+            "hold_rate": 0.2119,
+            "calibration": {
+              "oe_ratio": 0.9046,
+              "calibration_in_the_large_intercept": -0.1529,
+              "logistic_intercept": -0.352,
+              "calibration_slope": 0.8871,
+              "ece_15bin": 0.0066,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "Unknown": {
+            "n_stays": 5016,
+            "n_hospitals": "<10",
+            "mortality_rate": 0.0498,
+            "galenos_auroc": 0.9063,
+            "galenos_auroc_hospital_ci95": [
+              0.8635,
+              0.9382
+            ],
+            "b2_lightgbm_auroc": 0.9085,
+            "apache4a_availability_rate": 0.7251,
+            "apache4a_auroc_same_subset": 0.8531,
+            "galenos_auroc_apache4a_subset": 0.9051,
+            "delta_galenos_minus_apache4a": 0.052,
+            "hold_rate": 0.2004,
+            "calibration": {
+              "oe_ratio": 0.8956,
+              "calibration_in_the_large_intercept": -0.1622,
+              "logistic_intercept": -0.1761,
+              "calibration_slope": 0.9923,
+              "ece_15bin": 0.0082,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "ADEQUATE"
+          },
+          "West": {
+            "n_stays": 4146,
+            "n_hospitals": 13,
+            "mortality_rate": 0.0485,
+            "galenos_auroc": 0.8704,
+            "galenos_auroc_hospital_ci95": [
+              0.8489,
+              0.9097
+            ],
+            "b2_lightgbm_auroc": 0.8572,
+            "apache4a_availability_rate": 0.6553,
+            "apache4a_auroc_same_subset": 0.8509,
+            "galenos_auroc_apache4a_subset": 0.8702,
+            "delta_galenos_minus_apache4a": 0.0193,
+            "hold_rate": 0.3355,
+            "calibration": {
+              "oe_ratio": 0.9393,
+              "calibration_in_the_large_intercept": -0.0896,
+              "logistic_intercept": -0.3441,
+              "calibration_slope": 0.8693,
+              "ece_15bin": 0.0123,
+              "pre_dca_calibration_gate_pass": true
+            },
+            "flag": "FRAGILE"
+          }
+        },
+        "west_vs_non_west_top15_missingness_deltas": [
+          {
+            "feature": "gcs_motor_min",
+            "west_missing_rate": 0.7202,
+            "non_west_missing_rate": 0.2624,
+            "delta_west_minus_non_west": 0.4578
+          },
+          {
+            "feature": "urine_24h_ml",
+            "west_missing_rate": 0.5888,
+            "non_west_missing_rate": 0.2663,
+            "delta_west_minus_non_west": 0.3224
+          },
+          {
+            "feature": "urine_first6h_ml",
+            "west_missing_rate": 0.5888,
+            "non_west_missing_rate": 0.2663,
+            "delta_west_minus_non_west": 0.3224
+          },
+          {
+            "feature": "gcs_min",
+            "west_missing_rate": 0.4889,
+            "non_west_missing_rate": 0.2529,
+            "delta_west_minus_non_west": 0.236
+          },
+          {
+            "feature": "gcs_max",
+            "west_missing_rate": 0.4889,
+            "non_west_missing_rate": 0.2529,
+            "delta_west_minus_non_west": 0.236
+          },
+          {
+            "feature": "gcs_last",
+            "west_missing_rate": 0.4889,
+            "non_west_missing_rate": 0.2529,
+            "delta_west_minus_non_west": 0.236
+          },
+          {
+            "feature": "ag_max",
+            "west_missing_rate": 0.1247,
+            "non_west_missing_rate": 0.3595,
+            "delta_west_minus_non_west": -0.2348
+          },
+          {
+            "feature": "apache_score",
+            "west_missing_rate": 0.3362,
+            "non_west_missing_rate": 0.1557,
+            "delta_west_minus_non_west": 0.1805
+          },
+          {
+            "feature": "pao2_min",
+            "west_missing_rate": 0.6708,
+            "non_west_missing_rate": 0.5361,
+            "delta_west_minus_non_west": 0.1346
+          },
+          {
+            "feature": "paco2_max",
+            "west_missing_rate": 0.6705,
+            "non_west_missing_rate": 0.5518,
+            "delta_west_minus_non_west": 0.1188
+          },
+          {
+            "feature": "hco3_min",
+            "west_missing_rate": 0.1585,
+            "non_west_missing_rate": 0.0502,
+            "delta_west_minus_non_west": 0.1082
+          },
+          {
+            "feature": "hco3_last",
+            "west_missing_rate": 0.1585,
+            "non_west_missing_rate": 0.0502,
+            "delta_west_minus_non_west": 0.1082
+          },
+          {
+            "feature": "ph_min",
+            "west_missing_rate": 0.6727,
+            "non_west_missing_rate": 0.5653,
+            "delta_west_minus_non_west": 0.1074
+          },
+          {
+            "feature": "ph_max",
+            "west_missing_rate": 0.6727,
+            "non_west_missing_rate": 0.5653,
+            "delta_west_minus_non_west": 0.1074
+          },
+          {
+            "feature": "plt_min",
+            "west_missing_rate": 0.1717,
+            "non_west_missing_rate": 0.0661,
+            "delta_west_minus_non_west": 0.1056
+          }
+        ],
+        "west_mean_missing_rate_all_raw_features": 0.1511,
+        "non_west_mean_missing_rate_all_raw_features": 0.1208,
+        "hospital_random_effects_meta_all": {
+          "eligible_hospitals": 39,
+          "pooled_auroc_random_effects": 0.8947,
+          "pooled_auroc_ci95": [
+            0.8849,
+            0.9037
+          ],
+          "prediction_interval_95": [
+            0.8846,
+            0.904
+          ],
+          "tau2_logit": 0.0,
+          "i2_percent": 0.0,
+          "hospital_auroc_quantiles_p10_p50_p90": [
+            0.8554,
+            0.8941,
+            0.9359
+          ]
+        },
+        "hospital_random_effects_meta_west_redaction_note": "Withheld completely under P7 (<10) because eligible West hospitals are <10 and random-effects PI/CI/tau2/df=k-2 statistics allow exact algebraic recovery of k."
+      }
+    },
+    "compute_provenance_clarification": {
+      "legacy_internal_source_host_field": "domestic-riscon-pc-isolated",
+      "orchestration_host": "domestic-riscon-pc-isolated",
+      "execution_host": "ephemeral-single-tenant-aws-seoul-g6.2xlarge",
+      "gpu_device": "NVIDIA L4",
+      "note": "In the unredacted internal receipt (141f1ac9...), source_host recorded the local orchestrator label; actual replay computation ran on an ephemeral single-tenant AWS Seoul g6.2xlarge GPU VM under sole PI account control with encrypted EBS destroyed upon teardown, 0 S3 uploads, and 0 external LLM contact."
+    },
+    "orchestration_host": "domestic-riscon-pc-isolated",
+    "execution_host": "ephemeral-single-tenant-aws-seoul-g6.2xlarge",
+    "p7_non_nested_meta_eligibility_note": "InHospital (46/62) and ICU (39/62) random-effects meta-analysis eligible hospital counts are independent endpoint-specific >=10-death / >=10-survivor eligibility counts (not nested hospital sets).",
+    "regional_bootstrap_ci_rule": "Hospital-cluster bootstrap 95% CIs are computed when a region meets the minimum hospital-cluster resampling threshold; Northeast (null) fell below that threshold whereas Unknown (<10 hospitals) met it."
+  },
+  "public_extract_canonical_sha256": "e7970f41b27e6587e462b2f43550ec15e762583547de86fe94933ec5ea4d3458",
+  "canonical_hash_procedure": "SHA-256 of compact sorted-key ASCII JSON (separators=(',',':'), sort_keys=True, ensure_ascii=True) computed with the self-referential key 'public_extract_canonical_sha256' excluded.",
+  "p7_meta_eligibility_carveout_note": "Endpoint-specific DerSimonian-Laird hospital eligibility counts (k=46/62 InHospital, k=39/62 ICU, >=10 events/non-events) are published as required statistical degrees-of-freedom parameters under an explicit P7 carve-out for aggregate eligibility denominators and do not identify individual hospitals."
+}
