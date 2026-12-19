@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "kits/b03-ecg-utility-audit/run_b03_ecg_utility_audit.py",
+  "humanAuditorSignature": null,
+  "isHumanApproval": false,
+  "result": {
+    "schema": "galenos-b03-ecg-lead-attenuation-and-scope-audit-v1",
+    "track_id": "B03",
+    "slug": "ecg-waveform",
+    "legacy_slug": "patch-ecg",
+    "legacy_package": "ecg11_36",
+    "audit_classification": "post_unblinding_zero_reinference_aggregate_scope_audit",
+    "threshold_provenance": "POST_UNBLINDING_RESTRICTIVE_ONLY",
+    "hold_rule_prelocked_before_unblinding": false,
+    "new_patient_level_access": false,
+    "burned_holdout_reinference_executed": false,
+    "zero_raw_ids": true,
+    "p7_small_cell_threshold": 10,
+    "source_sealed_receipt": {
+      "sillok_id": "S-20261216-5355",
+      "holdout_label": "ECG_SEALED_A",
+      "schema_version": "galenos-phase2-ecg-v4.2.2",
+      "output_hash": "4e2084237c2deb92f971ff355ab61e816bc6db048a26a6701f10cbca23517c7e",
+      "eval_denominator": {
+        "n_record": 12056,
+        "n_subject": 12056,
+        "status": "PASS"
+      },
+      "used_prediction_cache": false
+    },
+    "scope_and_provenance_audit": {
+      "signal_acquisition_context": "RESTING_HOSPITAL_10S_DIAGNOSTIC_ECG",
+      "ambulatory_wearable_patch_evaluated": false,
+      "diagnostic_label_source": "MACHINE_CART_AUTOMATED_REPORT",
+      "blinded_cardiologist_adjudication_evaluated": false,
+      "calibration_metrics_available": "ECE_15BIN_AND_BRIER_ONLY_NO_LOGISTIC_SLOPE_OR_OE",
+      "patient_level_dca_status": "NOT_PERFORMED",
+      "selective_hold_3x3_status": "NOT_PERFORMED_NO_PRELOCKED_HOLD_RULE_ON_ECG_SEALED_A",
+      "untouched_confirmatory_reserve": {
+        "holdout_id": "ECG_SEALED_B",
+        "n_subjects": 11987,
+        "opened": false
+      },
+      "preserved_historical_failures": [
+        {
+          "attempt": 1,
+          "cohort": "PTB-XL",
+          "sillok_id": "S-20261206-3299",
+          "verdict": "MISS"
+        },
+        {
+          "attempt": 2,
+          "cohort": "PTB-XL",
+          "sillok_id": "S-20261207-3499",
+          "verdict": "VOID"
+        }
+      ]
+    },
+    "lead12_to_lead1_spatial_attenuation": {
+      "GALENOS_v42": {
+        "macro9_auroc_12lead": 0.9746,
+        "macro9_auroc_lead1": 0.9286,
+        "delta_macro9_auroc": -0.046,
+        "max_per_target_ece_15bin_12lead": 0.0119,
+        "max_per_target_ece_15bin_lead1": 0.0144,
+        "per_target": {
+          "y_afib": {
+            "electrophysiology_axis": "rhythm_rate",
+            "pos": 767,
+            "n": 12056,
+            "auroc_12lead": 0.9819,
+            "auroc_lead1": 0.9755,
+            "delta_auroc_lead1_minus_12lead": -0.0064,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.8883,
+            "auprc_lead1": 0.8602,
+            "delta_auprc_lead1_minus_12lead": -0.0281,
+            "relative_auprc_change_pct": -3.16,
+            "brier_12lead": 0.0154,
+            "brier_lead1": 0.0176,
+            "ece_15bin_12lead": 0.0049,
+            "ece_15bin_lead1": 0.0057
+          },
+          "y_sbrady": {
+            "electrophysiology_axis": "rhythm_rate",
+            "pos": 1577,
+            "n": 12056,
+            "auroc_12lead": 0.991,
+            "auroc_lead1": 0.9891,
+            "delta_auroc_lead1_minus_12lead": -0.0019,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9504,
+            "auprc_lead1": 0.922,
+            "delta_auprc_lead1_minus_12lead": -0.0284,
+            "relative_auprc_change_pct": -2.99,
+            "brier_12lead": 0.0182,
+            "brier_lead1": 0.0198,
+            "ece_15bin_12lead": 0.0055,
+            "ece_15bin_lead1": 0.0054
+          },
+          "y_stach": {
+            "electrophysiology_axis": "rhythm_rate",
+            "pos": 1125,
+            "n": 12056,
+            "auroc_12lead": 0.9972,
+            "auroc_lead1": 0.9965,
+            "delta_auroc_lead1_minus_12lead": -0.0007,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9748,
+            "auprc_lead1": 0.9617,
+            "delta_auprc_lead1_minus_12lead": -0.0131,
+            "relative_auprc_change_pct": -1.34,
+            "brier_12lead": 0.0092,
+            "brier_lead1": 0.0098,
+            "ece_15bin_12lead": 0.0033,
+            "ece_15bin_lead1": 0.0032
+          },
+          "y_longqt": {
+            "electrophysiology_axis": "repolarization_interval",
+            "pos": 333,
+            "n": 12056,
+            "auroc_12lead": 0.9621,
+            "auroc_lead1": 0.9489,
+            "delta_auroc_lead1_minus_12lead": -0.0132,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.5396,
+            "auprc_lead1": 0.471,
+            "delta_auprc_lead1_minus_12lead": -0.0686,
+            "relative_auprc_change_pct": -12.71,
+            "brier_12lead": 0.0174,
+            "brier_lead1": 0.019,
+            "ece_15bin_12lead": 0.0042,
+            "ece_15bin_lead1": 0.0043
+          },
+          "y_lbbb": {
+            "electrophysiology_axis": "lateral_conduction",
+            "pos": 257,
+            "n": 12056,
+            "auroc_12lead": 0.9885,
+            "auroc_lead1": 0.9872,
+            "delta_auroc_lead1_minus_12lead": -0.0013,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.8615,
+            "auprc_lead1": 0.7544,
+            "delta_auprc_lead1_minus_12lead": -0.1071,
+            "relative_auprc_change_pct": -12.43,
+            "brier_12lead": 0.0066,
+            "brier_lead1": 0.0088,
+            "ece_15bin_12lead": 0.0024,
+            "ece_15bin_lead1": 0.0029
+          },
+          "y_rbbb": {
+            "electrophysiology_axis": "precordial_conduction_v1_v2",
+            "pos": 644,
+            "n": 12056,
+            "auroc_12lead": 0.9937,
+            "auroc_lead1": 0.948,
+            "delta_auroc_lead1_minus_12lead": -0.0457,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9276,
+            "auprc_lead1": 0.816,
+            "delta_auprc_lead1_minus_12lead": -0.1116,
+            "relative_auprc_change_pct": -12.03,
+            "brier_12lead": 0.0119,
+            "brier_lead1": 0.0175,
+            "ece_15bin_12lead": 0.0049,
+            "ece_15bin_lead1": 0.0022
+          },
+          "y_lvh": {
+            "electrophysiology_axis": "precordial_structural_voltage",
+            "pos": 737,
+            "n": 12056,
+            "auroc_12lead": 0.9552,
+            "auroc_lead1": 0.8744,
+            "delta_auroc_lead1_minus_12lead": -0.0808,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.6927,
+            "auprc_lead1": 0.5016,
+            "delta_auprc_lead1_minus_12lead": -0.1911,
+            "relative_auprc_change_pct": -27.59,
+            "brier_12lead": 0.0303,
+            "brier_lead1": 0.0412,
+            "ece_15bin_12lead": 0.0054,
+            "ece_15bin_lead1": 0.0068
+          },
+          "y_mi": {
+            "electrophysiology_axis": "regional_ischemic_infarction",
+            "pos": 1726,
+            "n": 12056,
+            "auroc_12lead": 0.944,
+            "auroc_lead1": 0.7459,
+            "delta_auroc_lead1_minus_12lead": -0.1981,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.7934,
+            "auprc_lead1": 0.3335,
+            "delta_auprc_lead1_minus_12lead": -0.4599,
+            "relative_auprc_change_pct": -57.97,
+            "brier_12lead": 0.0584,
+            "brier_lead1": 0.1098,
+            "ece_15bin_12lead": 0.0091,
+            "ece_15bin_lead1": 0.0073
+          },
+          "y_abnormal": {
+            "electrophysiology_axis": "composite_abnormality",
+            "pos": 3394,
+            "n": 12056,
+            "auroc_12lead": 0.9575,
+            "auroc_lead1": 0.8919,
+            "delta_auroc_lead1_minus_12lead": -0.0656,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9139,
+            "auprc_lead1": 0.8218,
+            "delta_auprc_lead1_minus_12lead": -0.0921,
+            "relative_auprc_change_pct": -10.08,
+            "brier_12lead": 0.0682,
+            "brier_lead1": 0.1051,
+            "ece_15bin_12lead": 0.0119,
+            "ece_15bin_lead1": 0.0144
+          },
+          "mort_1yr": {
+            "electrophysiology_axis": "prognostic_1yr_mortality",
+            "pos": 902,
+            "n": "MASKED_P7_COMPLEMENT",
+            "auroc_12lead": 0.8298,
+            "auroc_lead1": 0.8033,
+            "delta_auroc_lead1_minus_12lead": -0.0265,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.2831,
+            "auprc_lead1": 0.2482,
+            "delta_auprc_lead1_minus_12lead": -0.0349,
+            "relative_auprc_change_pct": -12.33,
+            "brier_12lead": 0.0604,
+            "brier_lead1": 0.0622,
+            "ece_15bin_12lead": 0.0055,
+            "ece_15bin_lead1": 0.0046
+          }
+        }
+      },
+      "B1_XResNet1D": {
+        "macro9_auroc_12lead": 0.971,
+        "macro9_auroc_lead1": 0.9244,
+        "delta_macro9_auroc": -0.0466,
+        "max_per_target_ece_15bin_12lead": 0.0111,
+        "max_per_target_ece_15bin_lead1": 0.0136,
+        "per_target": {
+          "y_afib": {
+            "electrophysiology_axis": "rhythm_rate",
+            "pos": 767,
+            "n": 12056,
+            "auroc_12lead": 0.981,
+            "auroc_lead1": 0.9699,
+            "delta_auroc_lead1_minus_12lead": -0.0111,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.8852,
+            "auprc_lead1": 0.8484,
+            "delta_auprc_lead1_minus_12lead": -0.0368,
+            "relative_auprc_change_pct": -4.16,
+            "brier_12lead": 0.016,
+            "brier_lead1": 0.019,
+            "ece_15bin_12lead": 0.0027,
+            "ece_15bin_lead1": 0.0051
+          },
+          "y_sbrady": {
+            "electrophysiology_axis": "rhythm_rate",
+            "pos": 1577,
+            "n": 12056,
+            "auroc_12lead": 0.9909,
+            "auroc_lead1": 0.9879,
+            "delta_auroc_lead1_minus_12lead": -0.003,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9458,
+            "auprc_lead1": 0.9087,
+            "delta_auprc_lead1_minus_12lead": -0.0371,
+            "relative_auprc_change_pct": -3.92,
+            "brier_12lead": 0.0191,
+            "brier_lead1": 0.0219,
+            "ece_15bin_12lead": 0.0056,
+            "ece_15bin_lead1": 0.006
+          },
+          "y_stach": {
+            "electrophysiology_axis": "rhythm_rate",
+            "pos": 1125,
+            "n": 12056,
+            "auroc_12lead": 0.9957,
+            "auroc_lead1": 0.9963,
+            "delta_auroc_lead1_minus_12lead": 0.0006,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9615,
+            "auprc_lead1": 0.9602,
+            "delta_auprc_lead1_minus_12lead": -0.0013,
+            "relative_auprc_change_pct": -0.14,
+            "brier_12lead": 0.0101,
+            "brier_lead1": 0.0112,
+            "ece_15bin_12lead": 0.0039,
+            "ece_15bin_lead1": 0.0031
+          },
+          "y_longqt": {
+            "electrophysiology_axis": "repolarization_interval",
+            "pos": 333,
+            "n": 12056,
+            "auroc_12lead": 0.9592,
+            "auroc_lead1": 0.9468,
+            "delta_auroc_lead1_minus_12lead": -0.0124,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.5208,
+            "auprc_lead1": 0.4333,
+            "delta_auprc_lead1_minus_12lead": -0.0875,
+            "relative_auprc_change_pct": -16.8,
+            "brier_12lead": 0.0179,
+            "brier_lead1": 0.0199,
+            "ece_15bin_12lead": 0.0041,
+            "ece_15bin_lead1": 0.0049
+          },
+          "y_lbbb": {
+            "electrophysiology_axis": "lateral_conduction",
+            "pos": 257,
+            "n": 12056,
+            "auroc_12lead": 0.9845,
+            "auroc_lead1": 0.9835,
+            "delta_auroc_lead1_minus_12lead": -0.001,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.8486,
+            "auprc_lead1": 0.7443,
+            "delta_auprc_lead1_minus_12lead": -0.1043,
+            "relative_auprc_change_pct": -12.29,
+            "brier_12lead": 0.0066,
+            "brier_lead1": 0.0092,
+            "ece_15bin_12lead": 0.0028,
+            "ece_15bin_lead1": 0.0021
+          },
+          "y_rbbb": {
+            "electrophysiology_axis": "precordial_conduction_v1_v2",
+            "pos": 644,
+            "n": 12056,
+            "auroc_12lead": 0.9919,
+            "auroc_lead1": 0.9441,
+            "delta_auroc_lead1_minus_12lead": -0.0478,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.9137,
+            "auprc_lead1": 0.8057,
+            "delta_auprc_lead1_minus_12lead": -0.108,
+            "relative_auprc_change_pct": -11.82,
+            "brier_12lead": 0.0129,
+            "brier_lead1": 0.0181,
+            "ece_15bin_12lead": 0.003,
+            "ece_15bin_lead1": 0.004
+          },
+          "y_lvh": {
+            "electrophysiology_axis": "precordial_structural_voltage",
+            "pos": 737,
+            "n": 12056,
+            "auroc_12lead": 0.9513,
+            "auroc_lead1": 0.8683,
+            "delta_auroc_lead1_minus_12lead": -0.083,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.6832,
+            "auprc_lead1": 0.4877,
+            "delta_auprc_lead1_minus_12lead": -0.1955,
+            "relative_auprc_change_pct": -28.62,
+            "brier_12lead": 0.0309,
+            "brier_lead1": 0.0418,
+            "ece_15bin_12lead": 0.0058,
+            "ece_15bin_lead1": 0.0074
+          },
+          "y_mi": {
+            "electrophysiology_axis": "regional_ischemic_infarction",
+            "pos": 1726,
+            "n": 12056,
+            "auroc_12lead": 0.9335,
+            "auroc_lead1": 0.7395,
+            "delta_auroc_lead1_minus_12lead": -0.194,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.7615,
+            "auprc_lead1": 0.3202,
+            "delta_auprc_lead1_minus_12lead": -0.4413,
+            "relative_auprc_change_pct": -57.95,
+            "brier_12lead": 0.0626,
+            "brier_lead1": 0.1107,
+            "ece_15bin_12lead": 0.0096,
+            "ece_15bin_lead1": 0.0068
+          },
+          "y_abnormal": {
+            "electrophysiology_axis": "composite_abnormality",
+            "pos": 3394,
+            "n": 12056,
+            "auroc_12lead": 0.9512,
+            "auroc_lead1": 0.8831,
+            "delta_auroc_lead1_minus_12lead": -0.0681,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.895,
+            "auprc_lead1": 0.8057,
+            "delta_auprc_lead1_minus_12lead": -0.0893,
+            "relative_auprc_change_pct": -9.98,
+            "brier_12lead": 0.0738,
+            "brier_lead1": 0.1103,
+            "ece_15bin_12lead": 0.0075,
+            "ece_15bin_lead1": 0.0136
+          },
+          "mort_1yr": {
+            "electrophysiology_axis": "prognostic_1yr_mortality",
+            "pos": 902,
+            "n": "MASKED_P7_COMPLEMENT",
+            "auroc_12lead": 0.8108,
+            "auroc_lead1": 0.7967,
+            "delta_auroc_lead1_minus_12lead": -0.0141,
+            "delta_auroc_paired_ci95": "NOT_AVAILABLE_NO_PATIENT_LEVEL_PREDICTIONS",
+            "auprc_12lead": 0.2536,
+            "auprc_lead1": 0.2341,
+            "delta_auprc_lead1_minus_12lead": -0.0195,
+            "relative_auprc_change_pct": -7.69,
+            "brier_12lead": 0.062,
+            "brier_lead1": 0.063,
+            "ece_15bin_12lead": 0.0111,
+            "ece_15bin_lead1": 0.012
+          }
+        }
+      },
+      "threshold_sensitivity_sweep": {
+        "cutoff_-0.03": {
+          "max_allowed_auroc_change": -0.03,
+          "galenos_v42_flagged_targets": [
+            "y_abnormal",
+            "y_lvh",
+            "y_mi",
+            "y_rbbb"
+          ],
+          "b1_xresnet1d_flagged_targets": [
+            "y_abnormal",
+            "y_lvh",
+            "y_mi",
+            "y_rbbb"
+          ],
+          "mi_flagged_in_both_architectures": true,
+          "lvh_flagged_in_both_architectures": true
+        },
+        "cutoff_-0.05": {
+          "max_allowed_auroc_change": -0.05,
+          "galenos_v42_flagged_targets": [
+            "y_abnormal",
+            "y_lvh",
+            "y_mi"
+          ],
+          "b1_xresnet1d_flagged_targets": [
+            "y_abnormal",
+            "y_lvh",
+            "y_mi"
+          ],
+          "mi_flagged_in_both_architectures": true,
+          "lvh_flagged_in_both_architectures": true
+        },
+        "cutoff_-0.08": {
+          "max_allowed_auroc_change": -0.08,
+          "galenos_v42_flagged_targets": [
+            "y_lvh",
+            "y_mi"
+          ],
+          "b1_xresnet1d_flagged_targets": [
+            "y_lvh",
+            "y_mi"
+          ],
+          "mi_flagged_in_both_architectures": true,
+          "lvh_flagged_in_both_architectures": true
+        },
+        "cutoff_-0.10": {
+          "max_allowed_auroc_change": -0.1,
+          "galenos_v42_flagged_targets": [
+            "y_mi"
+          ],
+          "b1_xresnet1d_flagged_targets": [
+            "y_mi"
+          ],
+          "mi_flagged_in_both_architectures": true,
+          "lvh_flagged_in_both_architectures": false
+        }
+      },
+      "electrophysiologic_finding_en": "Rhythm and lateral-conduction targets preserve discrimination on single-lead Lead I (GALENOS_v42 y_stach -0.0007, y_lbbb -0.0013, y_sbrady -0.0019, y_afib -0.0064, y_longqt -0.0132), whereas precordial/inferior spatial targets suffer severe attenuation across BOTH architectures: y_mi drops 0.9440 -> 0.7459 (delta -0.1981 AUROC; AUPRC 0.7934 -> 0.3335, -57.97% relative loss; B1_XResNet1D -0.1940 AUROC, -57.95% AUPRC) and y_lvh drops 0.9552 -> 0.8744 (delta -0.0808 AUROC; AUPRC 0.6927 -> 0.5016, -27.59% relative loss; B1_XResNet1D -0.0830 AUROC). Single-lead Lead I MUST NOT be claimed interchangeable with 12-lead ECG for myocardial infarction or structural LVH screening/rule-out.",
+      "electrophysiologic_finding_ko": "율동 및 측벽 전도 표적은 단일 유도(Lead I)에서도 변별력을 유지하나(GALENOS_v42 y_stach -0.0007, y_lbbb -0.0013, y_sbrady -0.0019, y_afib -0.0064, y_longqt -0.0132), 흉부(V1~V6) 및 하벽(II, III, aVF) 공간 벡터가 필요한 허혈·구조 표적은 두 아키텍처 모두에서 급락합니다. y_mi는 0.9440에서 0.7459로 하락(AUROC -0.1981, AUPRC 0.7934 -> 0.3335, 상대 손실 -57.97%, B1_XResNet1D -0.1940)하고 y_lvh는 0.9552에서 0.8744로 하락(AUROC -0.0808, AUPRC 0.6927 -> 0.5016, 상대 손실 -27.59%, B1_XResNet1D -0.0830)하므로 1유도 파형의 심근경색·좌심실비대 배제 또는 12유도 대체 주장을 금지합니다."
+    },
+    "comparator_margin_vs_xresnet1d": {
+      "lead12_macro9_delta_auroc": 0.0036,
+      "lead1_macro9_delta_auroc": 0.0042,
+      "lead12_mort_1yr_delta_auroc": 0.019,
+      "lead12_per_target": {
+        "y_afib": {
+          "delta_auroc_vs_xresnet1d": 0.0009,
+          "delta_auprc_vs_xresnet1d": 0.0031
+        },
+        "y_sbrady": {
+          "delta_auroc_vs_xresnet1d": 0.0001,
+          "delta_auprc_vs_xresnet1d": 0.0046
+        },
+        "y_stach": {
+          "delta_auroc_vs_xresnet1d": 0.0015,
+          "delta_auprc_vs_xresnet1d": 0.0133
+        },
+        "y_longqt": {
+          "delta_auroc_vs_xresnet1d": 0.0029,
+          "delta_auprc_vs_xresnet1d": 0.0188
+        },
+        "y_lbbb": {
+          "delta_auroc_vs_xresnet1d": 0.004,
+          "delta_auprc_vs_xresnet1d": 0.0129
+        },
+        "y_rbbb": {
+          "delta_auroc_vs_xresnet1d": 0.0018,
+          "delta_auprc_vs_xresnet1d": 0.0139
+        },
+        "y_lvh": {
+          "delta_auroc_vs_xresnet1d": 0.0039,
+          "delta_auprc_vs_xresnet1d": 0.0095
+        },
+        "y_mi": {
+          "delta_auroc_vs_xresnet1d": 0.0105,
+          "delta_auprc_vs_xresnet1d": 0.0319
+        },
+        "y_abnormal": {
+          "delta_auroc_vs_xresnet1d": 0.0063,
+          "delta_auprc_vs_xresnet1d": 0.0189
+        },
+        "mort_1yr": {
+          "delta_auroc_vs_xresnet1d": 0.019,
+          "delta_auprc_vs_xresnet1d": 0.0295
+        }
+      },
+      "lead1_per_target": {
+        "y_afib": {
+          "delta_auroc_vs_xresnet1d": 0.0056,
+          "delta_auprc_vs_xresnet1d": 0.0118
+        },
+        "y_sbrady": {
+          "delta_auroc_vs_xresnet1d": 0.0012,
+          "delta_auprc_vs_xresnet1d": 0.0133
+        },
+        "y_stach": {
+          "delta_auroc_vs_xresnet1d": 0.0002,
+          "delta_auprc_vs_xresnet1d": 0.0015
+        },
+        "y_longqt": {
+          "delta_auroc_vs_xresnet1d": 0.0021,
+          "delta_auprc_vs_xresnet1d": 0.0377
+        },
+        "y_lbbb": {
+          "delta_auroc_vs_xresnet1d": 0.0037,
+          "delta_auprc_vs_xresnet1d": 0.0101
+        },
+        "y_rbbb": {
+          "delta_auroc_vs_xresnet1d": 0.0039,
+          "delta_auprc_vs_xresnet1d": 0.0103
+        },
+        "y_lvh": {
+          "delta_auroc_vs_xresnet1d": 0.0061,
+          "delta_auprc_vs_xresnet1d": 0.0139
+        },
+        "y_mi": {
+          "delta_auroc_vs_xresnet1d": 0.0064,
+          "delta_auprc_vs_xresnet1d": 0.0133
+        },
+        "y_abnormal": {
+          "delta_auroc_vs_xresnet1d": 0.0088,
+          "delta_auprc_vs_xresnet1d": 0.0161
+        },
+        "mort_1yr": {
+          "delta_auroc_vs_xresnet1d": 0.0066,
+          "delta_auprc_vs_xresnet1d": 0.0141
+        }
+      }
+    },
+    "mortality_covariate_increment_audit": {
+      "pure_waveform_12lead_auroc": 0.8298,
+      "pure_waveform_12lead_ci95": [
+        0.8177,
+        0.8429
+      ],
+      "pure_waveform_12lead_ece_15bin": 0.0055,
+      "waveform_plus_age_sex_auroc": 0.8429,
+      "waveform_plus_age_sex_ece_15bin": 0.0053,
+      "delta_adding_age_sex_to_waveform": 0.0131,
+      "age_sex_only_baseline_auroc": "NOT_EVALUATED_IN_SEALED_RUN",
+      "incremental_waveform_over_age_sex_established": false
+    }
+  },
+  "output_hash": "6dceaf8dd3543aa6d7086638a1d014ff7c9fbef391dc2321185d771bb599e3b2"
+}

@@ -1,0 +1,44 @@
+name: GALENOS Zero-PHI Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Zero-PHI Audit, Counterfactual & Figure Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit, P7 disclosure-control, determinism, and counterfactual suite
+        run: python -m unittest tests/test_public_verification.py -v
+
+      - name: Run fail-closed v2 governance counterfactual harness
+        run: python scripts/audit_gates_v2.py --self-test
+
+      - name: Run VitalDB zero-egress transfer kit synthetic smoke check
+        run: python kits/b03-vitaldb-transfer-kit/vitaldb_transfer_kit.py --synthetic-smoke
+
+      - name: Reproduce all 12 publication figures from P7-sanitized aggregate JSONs
+        run: |
+          python scripts/generate_wave1_v2_figures.py
+          python scripts/generate_wave2_v2_figures.py
+          test "$(find figures_out -name '*.png' | wc -l)" -eq 12

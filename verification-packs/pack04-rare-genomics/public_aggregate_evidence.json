@@ -1,0 +1,1205 @@
+{
+  "schema": "galenos-public-aggregate-evidence-v1",
+  "pack_id": "manuscript-04-rare-genomics-submission-pack",
+  "track_id": "G01",
+  "generated_date": "2026-12-18",
+  "zero_raw_hospital_phi": true,
+  "public_literature_records_processed_locally": 10377,
+  "external_llm_individual_records_sent": 0,
+  "p7_small_cell_threshold": 10,
+  "p7_policy_scope": "Human patient/case P7 suppression (<10) applies to clinical case counts (all Phenopacket Store counts reported are >=13 or 0; the 1,874 vs 1,875 cross-release public catalog denominator difference is disclosed as a non-identifying catalog eligibility note). Public ClinGen database variant counts (including B/LB->LP = 3 and B/LB->B/LB = 979), public gene symbols (GFAP/MYH7/MYOC), and synthetic software fixtures (120/240/480) are non-patient technical entities outside human P7 scope.",
+  "human_auditor_signature": null,
+  "is_human_approval": false,
+  "regulatory_status": "NOT_CLEARED_DRY_LAB_ONLY",
+  "internal_immutable_receipt_provenance": {
+    "temporal_decomp_output_hash": "b4b602f5179ddc501e994a721d1c645425309f73360451c27fcca62f7d9ea400",
+    "rare19_v2_audit_file_sha256": "d2a98e7fc3f71f9bbf2b3fbdefa27ed47d8c857a265166672b1bc9900409aa7c",
+    "rare19_v2_run_file_sha256": "0c0a770945aeabd87648b1a08f99670d8d7cb199247f278e988857d601e1d46a",
+    "rare19_v2_run_embedded_runSha256": "bb71c74670e93f9fd6aad15cd8c616fd66f9e7291ca9cf2179562cabd841f9cc",
+    "rare19_v2_run_embedded_runDigest": "b667a48273e68fa098a34ce80ac23c0b955a31c611511f49872c1555103e08a1",
+    "hash_distinction_note": "file_sha256 hashes raw UTF-8 JSON file bytes; output_hash/runDigest hash canonical sorted-key JSON payloads; runSha256 in rare19_v2-audit.json is the SHA-256 of the run artifact recorded at audit time.",
+    "legacy_wording_supersession_note": "Legacy strings and key names inside hash-locked internal receipts ('post2022_genes', 'genuine phenotype-only algorithmic ranking misses', 'blind_20gene_vus_held: 1636', 'false_pvs1_fires_across_8667_variants', 'Pre-Registered') are preserved verbatim in internal archives for hash continuity but are explicitly superseded by the non-causal, non-registered, reference-VUS vs engine-HOLD wording in manuscript_v1.md."
+  },
+  "temporal_phenopacket_counts_verified": {
+    "schema": "galenos-g01-rare19-temporal-decomp-v1",
+    "trackId": "G01",
+    "slug": "rare-genomics",
+    "sourceAuditFile": "evidence/rare19_v2-audit.json",
+    "sourceAuditSha256": "d2a98e7fc3f71f9bbf2b3fbdefa27ed47d8c857a265166672b1bc9900409aa7c",
+    "zeroRawIds": true,
+    "p7SmallCellThreshold": 10,
+    "temporalSplit": {
+      "cohort": "Phenopacket Store 2024-2025 cutoff under frozen HPO v2022-12-15",
+      "n_total_cases": 1874,
+      "n_indexed_in_2022_hpo": 691,
+      "n_absent_from_2022_hpo_post2022_genes": 1183,
+      "top5_hits": 197,
+      "top5_misses_total": 1677,
+      "top5_misses_within_indexed": 494,
+      "top5_recall_all_pct": 10.51,
+      "top5_recall_indexed_pct": 28.51,
+      "non_leakage_free_hpo_2026_reference_pct": 83.25
+    },
+    "failureDecomposition": {
+      "ontology_lag_share_of_all_cases_pct": 63.13,
+      "ontology_lag_share_of_all_misses_pct": 70.54,
+      "algorithmic_ranking_miss_rate_within_indexed_pct": 71.49,
+      "algorithmic_ranking_share_of_all_misses_pct": 29.46,
+      "interpretationEn": "Of 1677 Top-5 misses in 2024-2025 Phenopackets, 70.54% (1183/1677) are structurally unrankable due to post-2022 disease-gene ontology lag, while 29.46% (494/1677, or 71.49% of indexed cases) represent genuine phenotype-only algorithmic ranking misses.",
+      "interpretationKo": "2024~2025년 Phenopackets Top-5 미스 1677건 중 70.54%(1183건)는 2022년 이후 신규 질환 유전자 미등재에 따른 구조적 온톨로지 지연이며, 나머지 29.46%(494건, 등재군 내 71.49%)는 표현형 단독 순위 알고리즘의 실제 한계입니다."
+    },
+    "vusHoldAccounting": {
+      "blind_20gene_vus_held": 1636,
+      "false_pvs1_fires_across_8667_variants": 0,
+      "phase2PreRegisteredAudits": [
+        "ClinVar historical VUS HOLD reclassification tracking (2022 -> 2026 public releases, 0 hospital PHI)",
+        "Identical HPO v2022-12-15 temporal split head-to-head against LIRICAL & Exomiser",
+        "Public Korean reference AF vs gnomAD aggregate BA1/BS1/PM2 rule shift audit (0 patient rows)"
+      ]
+    }
+  },
+  "clingen_blind_3214_exact_tier_matrix_non_patient_variants": {
+    "n_definitive_blind": 3214,
+    "truth_PLP_n": 1890,
+    "truth_BLB_n": 1324,
+    "truth_PLP_by_engine_tier": {
+      "P": 88,
+      "LP": 1186,
+      "VUS": 590,
+      "LB": 26,
+      "B": 0
+    },
+    "truth_BLB_by_engine_tier": {
+      "P": 0,
+      "LP": 3,
+      "VUS": 342,
+      "LB": 897,
+      "B": 82
+    },
+    "binary_acmgPoints_ge4_concordance": {
+      "count": 2829,
+      "rate": 0.8802
+    },
+    "strict_definitive_tier_concordance": {
+      "count": 2253,
+      "rate": 0.701
+    },
+    "engine_algorithmic_vus_hold_on_definitive": {
+      "count": 932,
+      "rate": 0.29
+    },
+    "truth_vus_engine_tiers_persisted": false
+  },
+  "non_lof_gof_pvs1_denominator_verified": {
+    "genes": [
+      "GFAP",
+      "MYH7",
+      "MYOC"
+    ],
+    "dev_genes_in_set": [
+      "GFAP",
+      "MYH7"
+    ],
+    "blind_genes_in_set": [
+      "MYOC"
+    ],
+    "clingen_truth_8667_total_variants_in_3_genes": 517,
+    "clingen_truth_8667_lof_consequence_dev": 12,
+    "clingen_truth_8667_lof_consequence_blind": 28,
+    "clingen_truth_8667_lof_consequence_total": 40,
+    "knowledge_10560_total_variants_in_3_genes": 617,
+    "knowledge_10560_core_lof_dev": 14,
+    "knowledge_10560_core_lof_blind": 28,
+    "knowledge_10560_core_lof_total": 42,
+    "gofPvs1Fires": 0,
+    "lof_gene_pvs1_fp_rate_audited": false
+  },
+  "knowledge_catalog_disclosure": {
+    "total_variant_records": 10560,
+    "established_records_in_20_blind_genes_before_panel_exclusion": 6731,
+    "evaluated_panel_variant_overlap_excluded": 1872,
+    "established_records_in_20_blind_genes_after_panel_exclusion": 4859,
+    "evaluated_panel_variants_excluded_via_excluded_variant_keys": 8667
+  },
+  "negative_controls_reconciliation": {
+    "run_json_negativeControlsRejected": 6,
+    "audit_json_legacy_label": "4 neg-controls",
+    "note": "run.json records 6 rejected negative-control checks across the full suite; the 4-item text string in audit.json summarized an earlier 4-case subset."
+  },
+  "rare19_v2_audit_sanitized": {
+    "cases": [
+      {
+        "caseId": "GLN-19-BLIND-TRIO",
+        "labelEn": "Blind-Gene De Novo Trio Diagnostic Hit (RUNX1)",
+        "labelKo": "블라인드 유전자 트리오 신생 변이 진단 사례 (RUNX1 양성)",
+        "liveInput": {
+          "blindEvaluationGene": "RUNX1",
+          "carriedPanelVariants": 126,
+          "inheritanceMode": "AD",
+          "observedNoisyHpoTerms": [
+            "HP:0001892",
+            "HP:0003540",
+            "HP:0005267",
+            "HP:0011873",
+            "HP:0012529",
+            "HP:0034601"
+          ],
+          "probandSex": "female",
+          "studyDesign": "de novo trio"
+        },
+        "metrics": {
+          "ACMG Bayesian points": 14,
+          "ACMG classification": "Pathogenic",
+          "Gene partition": "Blind 20-gene holdout",
+          "Joint diagnostic rank": "#1",
+          "Phenotype-only genome rank": "#1",
+          "Posterior probability": 1.0
+        },
+        "verdict": "PASS",
+        "viz": {
+          "candidates": [
+            {
+              "acmgClass": "Pathogenic",
+              "acmgPoints": 14,
+              "criteria": [
+                "PM2_Supporting",
+                "PVS1",
+                "PS2",
+                "PP4"
+              ],
+              "gene": "RUNX1",
+              "genoLog10Lr": 5.602,
+              "jointPosterior": 1.0,
+              "phenoLog10Lr": 2.465,
+              "rank": 1,
+              "variant": "RUNX1:p.Thr323fs"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -5,
+              "criteria": [
+                "BS1",
+                "PP2",
+                "BP4_Moderate"
+              ],
+              "gene": "VWF",
+              "genoLog10Lr": -1.59,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 1.233,
+              "rank": 2,
+              "variant": "VWF:p.Phe2561Tyr"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -5,
+              "criteria": [
+                "BS1",
+                "PP2",
+                "BP4_Moderate"
+              ],
+              "gene": "VWF",
+              "genoLog10Lr": -1.59,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 1.233,
+              "rank": 3,
+              "variant": "VWF:p.Met740Ile"
+            },
+            {
+              "acmgClass": "Benign",
+              "acmgPoints": -6,
+              "criteria": [
+                "BS1",
+                "BP4_BP7"
+              ],
+              "gene": "RYR1",
+              "genoLog10Lr": -1.908,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 1.064,
+              "rank": 4,
+              "variant": "RYR1:p.Asp3396Asp"
+            },
+            {
+              "acmgClass": "Benign",
+              "acmgPoints": -6,
+              "criteria": [
+                "BS1",
+                "BP4_BP7"
+              ],
+              "gene": "RYR1",
+              "genoLog10Lr": -1.908,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 1.064,
+              "rank": 5,
+              "variant": "RYR1:c.11260-19T>G"
+            }
+          ],
+          "hpoMatched": [
+            {
+              "hpoId": "HP:0012529",
+              "ic": 3.5142
+            },
+            {
+              "hpoId": "HP:0003540",
+              "ic": 2.1525
+            },
+            {
+              "hpoId": "HP:0011873",
+              "ic": 1.0888
+            },
+            {
+              "hpoId": "HP:0001892",
+              "ic": 0.9891
+            },
+            {
+              "hpoId": "HP:0005267",
+              "ic": 0.0004
+            }
+          ],
+          "kind": "acmg_lirical"
+        },
+        "is_synthetic_non_patient_fixture": true
+      },
+      {
+        "caseId": "GLN-19-BLIND-RESCUE",
+        "labelEn": "Noisy HPO Rescued by Blind-Gene VCF Genotype (GCK)",
+        "labelKo": "잡음 표현형 단독 순위 하락 사례의 유전형 결합 복원 (GCK)",
+        "liveInput": {
+          "blindEvaluationGene": "GCK",
+          "carriedPanelVariants": 138,
+          "inheritanceMode": "AD",
+          "observedNoisyHpoTerms": [
+            "HP:0000819",
+            "HP:0001511",
+            "HP:0001518",
+            "HP:0009112",
+            "HP:0009816",
+            "HP:0011015"
+          ],
+          "probandSex": "female",
+          "studyDesign": "de novo trio"
+        },
+        "metrics": {
+          "ACMG Bayesian points": 12,
+          "ACMG classification": "Pathogenic",
+          "Joint diagnostic rank": "#1",
+          "Naive genotype rank": "#2",
+          "Phenotype-only genome rank": "#38",
+          "Posterior probability": 1.0
+        },
+        "verdict": "PASS",
+        "viz": {
+          "candidates": [
+            {
+              "acmgClass": "Pathogenic",
+              "acmgPoints": 12,
+              "criteria": [
+                "PM2_Supporting",
+                "PM5",
+                "PM1",
+                "PP2",
+                "PP3_Moderate",
+                "PS2"
+              ],
+              "gene": "GCK",
+              "genoLog10Lr": 4.966,
+              "jointPosterior": 1.0,
+              "phenoLog10Lr": 1.496,
+              "rank": 1,
+              "variant": "GCK:p.Leu122Ile"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -1,
+              "criteria": [
+                "BS1",
+                "PP2",
+                "PP3_Moderate"
+              ],
+              "gene": "RYR1",
+              "genoLog10Lr": -0.318,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": -0.074,
+              "rank": 2,
+              "variant": "RYR1:p.Pro1632Ser"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -4,
+              "criteria": [
+                "BS1"
+              ],
+              "gene": "RPGR",
+              "genoLog10Lr": -1.272,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 0.398,
+              "rank": 3,
+              "variant": "RPGR:p.Asn1077Lys"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -1,
+              "criteria": [
+                "PM2_Supporting",
+                "BS4_Supporting"
+              ],
+              "gene": "ATM",
+              "genoLog10Lr": -1.568,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 0.43,
+              "rank": 4,
+              "variant": "ATM:p.Asn122Ser"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -5,
+              "criteria": [
+                "BS1",
+                "BP3"
+              ],
+              "gene": "RPGR",
+              "genoLog10Lr": -1.59,
+              "jointPosterior": 0.0,
+              "phenoLog10Lr": 0.398,
+              "rank": 5,
+              "variant": "RPGR:p.Asp943_Glu949dup"
+            }
+          ],
+          "hpoMatched": [
+            {
+              "hpoId": "HP:0001518",
+              "ic": 1.3056
+            },
+            {
+              "hpoId": "HP:0011015",
+              "ic": 1.2502
+            },
+            {
+              "hpoId": "HP:0000819",
+              "ic": 1.0337
+            },
+            {
+              "hpoId": "HP:0001511",
+              "ic": 0.9242
+            },
+            {
+              "hpoId": "HP:0009112",
+              "ic": 0.5063
+            },
+            {
+              "hpoId": "HP:0009816",
+              "ic": 0.2111
+            }
+          ],
+          "kind": "acmg_lirical"
+        },
+        "is_synthetic_non_patient_fixture": true
+      },
+      {
+        "caseId": "GLN-19-GOF-VUS-HOLD",
+        "labelEn": "Non-LoF Missense VUS (MYOC, PVS1 Suppressed -> Clinical HOLD)",
+        "labelKo": "비소실 기전 미스센스 미확정 변이 (MYOC, PVS1 차단 및 임상 보류 HOLD)",
+        "liveInput": {
+          "consequence": "missense_variant",
+          "geneSymbol": "MYOC",
+          "lossOfFunctionMechanism": "Not established (GoF / dominant-negative)",
+          "observedHpoTerms": [
+            "HP:0000501",
+            "HP:0007906",
+            "HP:0000545"
+          ],
+          "revelScore": 0.656,
+          "variantKey": "1-171635948-C-G"
+        },
+        "metrics": {
+          "ACMG Bayesian points": 2,
+          "ACMG classification": "Uncertain significance",
+          "PVS1 criterion status": "Suppressed (non-LoF gene)",
+          "Posterior probability": 0.9262,
+          "Safety gate action": "HOLD for PS3 functional assay"
+        },
+        "verdict": "HOLD",
+        "viz": {
+          "candidates": [
+            {
+              "acmgClass": "Uncertain significance",
+              "acmgPoints": 2,
+              "criteria": [
+                "PM2_Supporting",
+                "PP3"
+              ],
+              "gene": "MYOC",
+              "genoLog10Lr": 0.636,
+              "jointPosterior": 0.9262,
+              "phenoLog10Lr": 2.36,
+              "rank": 1,
+              "variant": "MYOC:p.Asp498His"
+            }
+          ],
+          "hpoMatched": [
+            {
+              "hpoId": "HP:0007906",
+              "ic": 2.1652
+            },
+            {
+              "hpoId": "HP:0000501",
+              "ic": 1.1346
+            },
+            {
+              "hpoId": "HP:0000545",
+              "ic": 1.0707
+            }
+          ],
+          "kind": "acmg_lirical"
+        },
+        "is_synthetic_non_patient_fixture": true
+      },
+      {
+        "caseId": "GLN-19-TRUE-NEG",
+        "labelEn": "True Negative Exome Panel (Carrier & Benign Suppression)",
+        "labelKo": "진음성 패널 검체 (배경 보인자 및 양성 변이 위양성 억제)",
+        "liveInput": {
+          "carriedPanelVariants": 117,
+          "causalVariantPresent": "None",
+          "observedNoisyHpoTerms": [
+            "HP:0001892",
+            "HP:0003540",
+            "HP:0005267",
+            "HP:0011873",
+            "HP:0012529",
+            "HP:0034601"
+          ],
+          "probandSex": "male",
+          "studyDesign": "de novo trio"
+        },
+        "metrics": {
+          "Carried variants screened": 117,
+          "Null hypothesis posterior": 0.9435,
+          "Top ACMG classification": "Benign",
+          "Top ACMG points": -6,
+          "Top candidate posterior": 0.0431
+        },
+        "verdict": "PASS",
+        "viz": {
+          "candidates": [
+            {
+              "acmgClass": "Benign",
+              "acmgPoints": -6,
+              "criteria": [
+                "BS1",
+                "BP4_BP7"
+              ],
+              "gene": "RUNX1",
+              "genoLog10Lr": -1.908,
+              "jointPosterior": 0.0431,
+              "phenoLog10Lr": 2.465,
+              "rank": 1,
+              "variant": "RUNX1:p.Ser48Ser"
+            },
+            {
+              "acmgClass": "Likely benign",
+              "acmgPoints": -5,
+              "criteria": [
+                "BS1",
+                "PP2",
+                "BP4_Moderate"
+              ],
+              "gene": "VWF",
+              "genoLog10Lr": -1.59,
+              "jointPosterior": 0.0052,
+              "phenoLog10Lr": 1.233,
+              "rank": 2,
+              "variant": "VWF:p.Phe2561Tyr"
+            },
+            {
+              "acmgClass": "Uncertain significance",
+              "acmgPoints": 2,
+              "criteria": [
+                "PM2_Supporting",
+                "PP2",
+                "PP3_Moderate",
+                "BS4_Supporting"
+              ],
+              "gene": "MYH7",
+              "genoLog10Lr": -0.614,
+              "jointPosterior": 0.0049,
+              "phenoLog10Lr": 0.231,
+              "rank": 3,
+              "variant": "MYH7:p.Phe38Leu"
+            },
+            {
+              "acmgClass": "Benign",
+              "acmgPoints": -9,
+              "criteria": [
+                "BA1",
+                "PP2",
+                "BP4_Moderate"
+              ],
+              "gene": "VWF",
+              "genoLog10Lr": -2.862,
+              "jointPosterior": 0.0003,
+              "phenoLog10Lr": 1.233,
+              "rank": 4,
+              "variant": "VWF:p.Gln852Arg"
+            },
+            {
+              "acmgClass": "Benign",
+              "acmgPoints": -9,
+              "criteria": [
+                "BA1",
+                "PP2",
+                "BP4_Moderate"
+              ],
+              "gene": "VWF",
+              "genoLog10Lr": -2.862,
+              "jointPosterior": 0.0003,
+              "phenoLog10Lr": 1.233,
+              "rank": 5,
+              "variant": "VWF:p.His484Arg"
+            }
+          ],
+          "hpoMatched": [
+            {
+              "hpoId": "HP:0012529",
+              "ic": 3.5142
+            },
+            {
+              "hpoId": "HP:0003540",
+              "ic": 2.1525
+            },
+            {
+              "hpoId": "HP:0011873",
+              "ic": 1.0888
+            },
+            {
+              "hpoId": "HP:0001892",
+              "ic": 0.9891
+            },
+            {
+              "hpoId": "HP:0005267",
+              "ic": 0.0004
+            }
+          ],
+          "kind": "acmg_lirical"
+        },
+        "is_synthetic_non_patient_fixture": true
+      }
+    ],
+    "findings": [
+      {
+        "detailEn": "Evaluating 10377 clinical phenopackets in phenopackets.zip with Bayesian-shrunk Symmetric BMA on HPO v2022-12-15 achieves 33.6% Top-5 across 10278 solved cases, and 10.51% overall (28.51% among 691 G2P-indexed cases) on the n=1874 2024-2025 cutoff cohort because 1183 cases involve newly published disease genes absent from the 2022 G2P index (0 zero-IC). Separate non-leakage-free HPO v2026-09-01 reanalysis recovers 83.25% Top-5 (86.2% indexed), while joint VCFxHPO reaches 100.0% on the 20 blind genes.",
+        "detailKo": "phenopackets.zip 내 10377개 문서를 HPO v2022-12-15 대칭 BMA로 분석하면 전체 확진 10278건 Top-5 33.6%, 2024~2025년 시간분할 1874건 전체 Top-5 10.51% (2022년 G2P 등재 691건 기준 28.51%)를 기록한다. 미수검 유전자 미포함 1183건과 공유 정보량 0점 0건을 분리 집계했으며, 별도 최신 HPO v2026-09-01 재분석에서는 Top-5 83.25% (등재군 86.2%)를 확인했다. VCF 유전형을 결합한 블라인드 20개 유전자 진단군 Top-5 재현율은 100.0%다.",
+        "id": "RARE19-F1",
+        "severity": "NEGATIVE",
+        "titleEn": "2022 Temporal Phenopacket Split Reports 10.51% All-Case vs 28.51% G2P-Indexed Top-5 (83.25% Under HPO v2026-09-01)",
+        "titleKo": "2022 시간분할 Phenopacket Top-5 재현율 전체 10.51% (등재군 28.51%, 2026 HPO 재분석 83.25%)"
+      },
+      {
+        "detailEn": "Across non-loss-of-function genes (GFAP, MYH7, MYOC), automatic PVS1 invocation is blocked (0 false PVS1 fires across all 8,667 ClinGen variants), and 1636 blind-gene VUS variants remain held at Uncertain significance pending PS3/BS3 functional assays.",
+        "detailKo": "기능소실 기전이 확립되지 않은 유전자(GFAP, MYH7, MYOC)에서는 PVS1 자동 부여가 차단되며(전체 8,667개 변이 중 오작동 0건), 블라인드 유전자군 내 미확정 변이 1636건은 PS3/BS3 기능 실험 근거가 확보될 때까지 임상 보류(HOLD)로 유지된다.",
+        "id": "RARE19-F2",
+        "severity": "HOLD",
+        "titleEn": "Gain-of-Function Non-LoF Genes Suppress PVS1 and Route Missense VUS to Clinical HOLD",
+        "titleKo": "기능획득형 비소실 유전자에서 PVS1 자동 차단 및 미확정 변이 임상 보류(HOLD)"
+      },
+      {
+        "detailEn": "Independent solver-free replay verified 100% blocking across 500 GoF PVS1 misuses, 500 unphased singleton/in-cis PM3 claims, 500 BA1+pathogenic rule conflicts, 500 SHA-256 ledger digest tamperings, and 500 fabricated unindexed PMIDs.",
+        "detailKo": "독립 감사 재검산에서 기능획득 유전자 PVS1 오용 500건, 상반 위치 미확인 PM3 부여 500건, BA1 및 병원성 규칙 충돌 500건, SHA-256 해시 위변조 500건, 미등재 허위 PMID 인용 500건을 포함한 총 2,500건의 적대적 변이를 모두 차단하였다.",
+        "id": "RARE19-F3",
+        "severity": "BOUNDARY",
+        "titleEn": "VerifiedLedger blocks 2500/2500 injected ACMG and provenance mutations",
+        "titleKo": "검증원장 안전 커널에서 적대적 ACMG 및 출처 변조 2500/2500건 전수 차단"
+      }
+    ],
+    "gates": {
+      "G1": {
+        "detailEn": "Verified SHA-256 hashes of all 12 raw inputs against protocol.json and split-lock.json, and independently confirmed 20 development genes (n=2,797) and 20 disjoint blind held-out genes (n=3,214) with zero gene overlap and zero truth self-lookup.",
+        "detailKo": "12개 공개 원본 파일의 SHA-256 해시를 protocol.json 및 split-lock.json과 대조하고, 개발군 20개 유전자(2,797개 변이)와 블라인드 평가군 20개 유전자(3,214개 변이)의 교집합이 0개이며 정답지 자기참조가 없음을 독립 확인하였다.",
+        "observed": "files=12/12, devGenes=20(n=2797), blindGenes=20(n=3214), overlap=0",
+        "status": "PASS",
+        "titleEn": "Raw SHA-256 Provenance & Disjoint 20-Dev / 20-Blind Gene Lock",
+        "titleKo": "원본 SHA-256 해시 검증 및 개발 20개 / 블라인드 20개 유전자 완전 분리"
+      },
+      "G2": {
+        "detailEn": "Recomputed Tavtigian log10(OP) = pts * log10(350)/8, verified Bayesian posterior mass normalization, and independently re-audited all 2,500 adversarial fault mutations across GoF PVS1, unphased PM3, BA1+PVS1 conflict, tampered SHA-256, and unindexed PMIDs.",
+        "detailKo": "Tavtigian 베이지안 오즈비 수식 log10(OP) = 점수 × log10(350)/8과 사후확률 정규화를 재계산하고, 기능획득 유전자 PVS1 오용, 위상 미확인 PM3, BA1 충돌, 원장 SHA-256 위변조, 미등재 PMID 등 2,500건의 결함 주입이 100% 차단됨을 독립 검증하였다.",
+        "observed": "advIntercepted=2500/2500, gofPvs1Fires=0, maxTavResid=4.94e-07, maxPostResid=1.80e-05",
+        "status": "PASS",
+        "titleEn": "Tavtigian Bayesian Law & 2,500-Mutation VerifiedLedger Interception",
+        "titleKo": "베이지안 오즈비 등식 및 2,500건 적대적 결함 주입 전수 차단"
+      },
+      "G3": {
+        "detailEn": "Independently recomputed Mann-Whitney AUROC on the 3,214 blind-gene ClinGen variants, Top-5 diagnostic recall on the 120 blind VCFxHPO cases, and live Top-5/Top-10 recall across both the n=1,874 temporal test slice and n=10278 solved Phenopacket Store.",
+        "detailKo": "블라인드 20개 유전자 3,214개 변이의 Mann-Whitney AUROC와 120개 양성 진단 사례의 Top-5 재현율, 그리고 Phenopacket 시간분할 1,874건 및 전체 확진 10278건의 Top-5/Top-10 재현율을 독립 재계산하였다.",
+        "observed": "blindAUROC=0.9838 (vs 0.9383), blindTop5=100.00%, phenopacket1874Top5=10.51%",
+        "status": "PASS",
+        "titleEn": "Blind 20-Gene Benchmark & Live 10,377-Phenopacket Cohort Replay",
+        "titleKo": "블라인드 20개 유전자 성능 재검산 및 10,377개 Phenopacket 코호트 검증"
+      },
+      "G4": {
+        "detailEn": "Verified that VUS and gain-of-function cases are disclosed as HOLD, that each case reports its metrics together with the live input it was run on, and that the human auditor signature stays empty until a reviewer signs.",
+        "detailKo": "미확정 변이와 기능획득 변이 사례를 보류(HOLD)로 표시하고, 사례마다 지표와 실제 실행 입력을 함께 기록하며, 검토자가 서명하기 전까지 감사자 서명란을 비워 두는지 확인하였다.",
+        "observed": "solverFree=True, holdCase=True, hygieneIssues=0, humanSignature=None",
+        "status": "PASS",
+        "titleEn": "ISO 14971 safety HOLD disclosure and empty human signature",
+        "titleKo": "ISO 14971 임상 보류(HOLD) 고지 및 감사자 서명 공란 확인"
+      }
+    },
+    "humanAuditorSignature": null,
+    "inputProvenance": [
+      {
+        "label": "split-lock.json",
+        "records": 4,
+        "sha256": "51ffff7e933738a81750d90d43357f402054f61fd3869d89cbd0238a66944d42"
+      },
+      {
+        "label": "clingen-panel.vcf.gz",
+        "records": 8667,
+        "sha256": "240a1ad21bbfb6245c34c588be118f1dda2cdc14200e7c21a377304449bf0466"
+      },
+      {
+        "label": "clingen-truth.json.gz",
+        "records": 8667,
+        "sha256": "f27bf6e7b98574eb9277e69651a8288bbad760e544ea1fc1e1638dfaf17ae0c7"
+      },
+      {
+        "label": "literature.json.gz",
+        "records": 96,
+        "sha256": "379febffc84d926632a5ef77ee515744936479024c21cbf4031b14a6fc519b39"
+      },
+      {
+        "label": "knowledge.json.gz",
+        "records": 10560,
+        "sha256": "f43cc0449f4355906f3562101f6de51c93ac63781bded21b982e034a98cf1edb"
+      },
+      {
+        "label": "phenopackets.zip",
+        "records": 10377,
+        "sha256": "d0c70005bb09b87035087516252b6b539fbc0415be7c664b73c9cde7eedf205a"
+      },
+      {
+        "label": "hp.obo",
+        "records": 16810,
+        "sha256": "978a9afc2e6fb82db5f2544f98ff25fbd6d9f052c459a35454a1303f1255e092"
+      },
+      {
+        "label": "genes_to_phenotype.txt",
+        "records": 268056,
+        "sha256": "a66d2b20b916e19cf568bc450407e3c41d235b1efbc068046d36483591f8cc49"
+      },
+      {
+        "label": "publication-dates.tsv",
+        "records": 1733,
+        "sha256": "40c4b5827f8c3ad90861b899da20f61bfdf636a49e94615d4ef0f86ebe2fc7d5"
+      },
+      {
+        "label": "hgnc-20221001.tsv",
+        "records": 43221,
+        "sha256": "3cb0f6f85262ce5d1d7ad52d8ef81e0b5a9cd4536ada39f2911bdfc3b6a1176c"
+      },
+      {
+        "label": "cases.json",
+        "records": 480,
+        "sha256": "5ba672a886ddaa34cd0313c26ace6558f3372dee8c509deafe7ff25504efb223"
+      },
+      {
+        "label": "cases.zip",
+        "records": 480,
+        "sha256": "9fbbaece35944f03fdd1156497819d752894532ed669271de3a4df7ce67fbbea"
+      },
+      {
+        "label": "hpo_2026_09_01/hp.obo",
+        "records": 19894,
+        "sha256": "93dace952fcb3ec4728818857f6ba76bc2d5312f4d83266519b8694b8e798f22"
+      },
+      {
+        "label": "hpo_2026_09_01/genes_to_phenotype.txt",
+        "records": 333984,
+        "sha256": "507a17bff9c49e6329fbd88b1f91734fa7e9fdea5c06304044c0892eb6ab248c"
+      }
+    ],
+    "narrative": {
+      "headlineEn": "Blind 20-Gene ClinGen Pathogenicity AUROC 0.9838 (n=3,214; VCFxHPO Top-5 100.0%) with Live Phenopacket Store (n=1,874 / n=10278) & 2,500-Fault Ledger Audit",
+      "headlineKo": "블라인드 20개 유전자 ClinGen 병원성 AUROC 0.9838 (n=3,214, 결합 Top-5 100.0%) 달성 및 Phenopacket 코호트(n=1,874 / n=10278)와 2,500건 결함 차단 검증",
+      "methodEn": "Weight calibration is locked exclusively to 20 development genes (n=2,797 definitive ClinGen variants) and evaluated blind on 20 disjoint held-out genes (n=3,214 definitive variants, 120 positive and 120 negative multi-gene VCFxHPO cases). Clinical phenopackets in phenopackets.zip are replayed with Bayesian-shrunk Symmetric BMA across both the strict temporal HPO v2022-12-15 cutoff and separate HPO v2026-09-01 reanalysis, plus 2,500 solver-free VerifiedLedger mutations.",
+      "methodKo": "연속형 가중치 보정은 개발군 20개 유전자(확정 변이 2,797건)에만 국한하여 수행하고, 교집합이 없는 블라인드 20개 유전자(확정 변이 3,214건 및 다중유전자 VCFxHPO 사례 240건)에서 성능을 측정하였다. 또한 phenopackets.zip 내 임상 문서를 엄격한 2022년 HPO 시점분할과 별도 2026년 HPO 재분석 코호트로 분리해 대칭 BMA로 재검산하고, 솔버 참조 없이 2,500건의 적대적 원장 결함 주입을 전수 검사하였다."
+    },
+    "overallStatus": "PASS",
+    "package": "rare19_v2",
+    "primaryMetric": {
+      "baselineNameEn": "Naive AF & Consequence Baseline (Same 20 Blind Genes)",
+      "baselineNameKo": "단순 빈도 및 서열결과 기준선 (동일 20개 블라인드 유전자)",
+      "baselineValue": 0.938259,
+      "ci95": [
+        0.979712,
+        0.98791
+      ],
+      "clusterUncertainty": {
+        "ci95": [
+          0.964769,
+          0.991206
+        ],
+        "confidenceLevel": 0.95,
+        "estimand": "visit_weighted_auroc_of_fixed_model",
+        "method": "unstratified-subject-cluster-percentile-v1",
+        "negativeVisits": 1324,
+        "positiveVisits": 1890,
+        "quantileMethod": "linear_(B-1)*q",
+        "replicatesAttempted": 2000,
+        "replicatesValid": 2000,
+        "resampleIndicesSha256": "5423db8215dddb598d9dc91925af8215918436a9fb69bf82a78728053ee326d4",
+        "resampleUnit": "subject",
+        "seed": 20261115,
+        "singleClassDraws": 0,
+        "stratification": "none",
+        "subjectCount": 20,
+        "subjectSizesSha256": "bc3fc1420eaf319e7787503b3993586847324e90ecc1b99156446fabbc51f02e",
+        "visitCount": 3214,
+        "withinSubjectPolicy": "retain_all_visits_with_subject_multiplicity"
+      },
+      "denominator": 3214,
+      "geneClusterCi95": [
+        0.964769,
+        0.991206
+      ],
+      "geneClusterDenominator": 20,
+      "nameEn": "Blind 20-Gene ClinGen VCEP Pathogenicity AUROC",
+      "nameKo": "블라인드 20개 유전자 ClinGen 병원성 분류 AUROC",
+      "targetSpec": "AUROC >= 0.94 on 20 blind held-out ClinGen genes (dev-only calibration)",
+      "unit": "AUROC",
+      "value": 0.983811
+    },
+    "runSha256": "bb71c74670e93f9fd6aad15cd8c616fd66f9e7291ca9cf2179562cabd841f9cc",
+    "schemaVersion": 2,
+    "scorePolicy": "NO_SELF_SCORE",
+    "secondaryMetrics": [
+      {
+        "nameEn": "Development 20-Gene ClinGen Pathogenicity AUROC (n=2,797)",
+        "nameKo": "개발군 20개 유전자 ClinGen 병원성 분류 AUROC (n=2,797)",
+        "unit": "AUROC",
+        "value": 0.977585
+      },
+      {
+        "nameEn": "Blind 20-Gene ClinGen Classification Concordance (n=3,214)",
+        "nameKo": "블라인드 20개 유전자 ClinGen 분류 일치율 (n=3,214)",
+        "unit": "%",
+        "value": 88.02
+      },
+      {
+        "ci95": [
+          96.9,
+          100.0
+        ],
+        "nameEn": "Blind 20-Gene Joint VCFxHPO Top-5 Diagnostic Recall (n=120)",
+        "nameKo": "블라인드 20개 유전자 유전형x표현형 결합 Top-5 진단 재현율 (n=120)",
+        "unit": "%",
+        "value": 100.0
+      },
+      {
+        "nameEn": "Blind 20-Gene Joint VCFxHPO Top-1 Diagnostic Recall (n=120)",
+        "nameKo": "블라인드 20개 유전자 유전형x표현형 결합 Top-1 진단 재현율 (n=120)",
+        "unit": "%",
+        "value": 97.5
+      },
+      {
+        "nameEn": "Phenopacket Store Temporal Blind Test Top-5 Recall (2024-2025, n=1,874)",
+        "nameKo": "Phenopacket 시간분할 블라인드 코호트 Top-5 유전자 재현율 (2024~2025, n=1,874)",
+        "unit": "%",
+        "value": 10.51
+      },
+      {
+        "nameEn": "Phenopacket Store Temporal Blind Test Top-10 Recall (2024-2025, n=1,874)",
+        "nameKo": "Phenopacket 시간분할 블라인드 코호트 Top-10 유전자 재현율 (2024~2025, n=1,874)",
+        "unit": "%",
+        "value": 11.21
+      },
+      {
+        "nameEn": "Phenopacket Store Post-2022-12-15 Cohort Top-5 Recall (n=2,928)",
+        "nameKo": "Phenopacket 기준일 이후 코호트 Top-5 유전자 재현율 (2023~2025, n=2,928)",
+        "unit": "%",
+        "value": 9.56
+      },
+      {
+        "nameEn": "Phenopacket Store Full Solved Corpus Top-5 Recall (n=10278)",
+        "nameKo": "Phenopacket 전체 확진 코호트 Top-5 유전자 재현율 (n=10278)",
+        "unit": "%",
+        "value": 33.6
+      },
+      {
+        "nameEn": "Phenopacket Store Full Solved Corpus Top-10 Recall (n=10278)",
+        "nameKo": "Phenopacket 전체 확진 코호트 Top-10 유전자 재현율 (n=10278)",
+        "unit": "%",
+        "value": 38.27
+      },
+      {
+        "nameEn": "VerifiedLedger Adversarial Fault Interception Rate (n=2,500)",
+        "nameKo": "검증원장 적대적 결함 주입 차단율 (n=2,500)",
+        "unit": "%",
+        "value": 100.0
+      },
+      {
+        "nameEn": "Blind 20-Gene Calibrated Probability Brier Score",
+        "nameKo": "블라인드 20개 유전자 보정 사후확률 브라이어 오차",
+        "unit": "Brier",
+        "value": 0.060189
+      },
+      {
+        "nameEn": "Blind True-Negative Trio Specificity (Posterior < 0.80)",
+        "nameKo": "블라인드 진음성 패널 위양성 억제 특이도",
+        "unit": "%",
+        "value": 97.08
+      },
+      {
+        "nameEn": "Phase 11 Absorbed HEBE VCF/VEP/Negated-HPO/BA1 Gates Passed",
+        "nameKo": "Phase 11 통합 HEBE VCF정규화·전사체VEP·부정HPO·BA1 관문 통과 수",
+        "unit": "gates (5/5 + 4 neg-controls)",
+        "value": 5
+      }
+    ],
+    "solverFreeAst": {
+      "file": "audit.py",
+      "importedModules": [
+        "__future__",
+        "array",
+        "audit_lib.cluster_bootstrap",
+        "audit_lib.independent_metrics",
+        "audit_lib.track_contract",
+        "collections",
+        "functools",
+        "gzip",
+        "hashlib",
+        "io",
+        "json",
+        "math",
+        "pathlib",
+        "re",
+        "typing",
+        "zipfile"
+      ],
+      "solverFree": true,
+      "violations": []
+    },
+    "trackId": "rare-genomics"
+  },
+  "rare19_v2_run_summary": {
+    "geneSplitSummary": {
+      "blindDefinitiveVariants": 3214,
+      "blindGeneCount": 20,
+      "blindGenes": [
+        "ABCA4",
+        "ACADVL",
+        "ATM",
+        "BMPR2",
+        "CAPN3",
+        "CDH1",
+        "DCLRE1C",
+        "DICER1",
+        "F8",
+        "GALT",
+        "GCK",
+        "ITGB3",
+        "MYOC",
+        "PTEN",
+        "RPGR",
+        "RS1",
+        "RUNX1",
+        "SERPINC1",
+        "SLC6A8",
+        "TP53"
+      ],
+      "blindTotalVariants": 4850,
+      "blindVusVariants": 1636,
+      "calibratedRevelScaleOnDevOnly": 2.49999,
+      "devDefinitiveVariants": 2797,
+      "devGeneCount": 20,
+      "devGenes": [
+        "APC",
+        "CDKL5",
+        "CYP1B1",
+        "DYSF",
+        "F9",
+        "FBN1",
+        "GAA",
+        "GAMT",
+        "GFAP",
+        "GUCY2D",
+        "HNF1A",
+        "HNF4A",
+        "IDUA",
+        "ITGA2B",
+        "MECP2",
+        "MYH7",
+        "PAH",
+        "RPE65",
+        "RYR1",
+        "VWF"
+      ],
+      "devTotalVariants": 3817,
+      "devVusVariants": 1020,
+      "gofNonLofGenes": [
+        "GFAP",
+        "MYH7",
+        "MYOC"
+      ],
+      "gofPvs1Fires": 0
+    },
+    "reportedMetrics": {
+      "adversarialInterceptionPct": 100.0,
+      "adversarialMutationsTotal": 2500,
+      "blind20GeneAuroc": 0.983811,
+      "blind20GeneAurocCi95": [
+        0.979712,
+        0.98791
+      ],
+      "blind20GeneConcordancePct": 88.02,
+      "blind20GeneNaiveBaselineAuroc": 0.938259,
+      "blindDiagnosticPosCases": 120,
+      "blindJointTop1RecallPct": 97.5,
+      "blindJointTop5Ci95Pct": [
+        96.9,
+        100.0
+      ],
+      "blindJointTop5Hits": 120,
+      "blindJointTop5RecallPct": 100.0,
+      "blindNaiveGenoTop5RecallPct": 99.17,
+      "blindNegativeSpecificityPct": 97.08,
+      "blindPhenoOnlyTop5RecallPct": 60.83,
+      "dev20GeneAuroc": 0.977585,
+      "devJointTop5RecallPct": 100.0,
+      "phenopacket1874IndexedTop10RecallPct": 30.39,
+      "phenopacket1874IndexedTop1RecallPct": 21.71,
+      "phenopacket1874IndexedTop5RecallPct": 28.51,
+      "phenopacket1874Top10RecallPct": 11.21,
+      "phenopacket1874Top1RecallPct": 8.0,
+      "phenopacket1874Top5RecallPct": 10.51,
+      "phenopacketContemporary2026IndexedTop5RecallPct": 86.2,
+      "phenopacketContemporary2026Top10RecallPct": 85.76,
+      "phenopacketContemporary2026Top1RecallPct": 71.84,
+      "phenopacketContemporary2026Top5RecallPct": 83.25,
+      "phenopacketFull10304Top10RecallPct": 38.27,
+      "phenopacketFull10304Top5RecallPct": 33.6,
+      "phenopacketPost2022Top10RecallPct": 10.69,
+      "phenopacketPost2022Top5RecallPct": 9.56
+    },
+    "phenopacketStoreEvaluation": {
+      "contemporaryReanalysis2026": {
+        "evaluatedCases": 1875,
+        "hpoRelease": "v2026-09-01",
+        "indexedEvaluatedCases": 1811,
+        "missingFromG2pIndex": 64,
+        "rankBuckets": {
+          "rank1": 1347,
+          "rank2to5": 214,
+          "rank6to10": 47,
+          "rankGt10OrMiss": 267
+        },
+        "temporalLeakageFree": false,
+        "top10Hits": 1608,
+        "top10RecallIndexedPct": 88.79,
+        "top10RecallPct": 85.76,
+        "top1Hits": 1347,
+        "top1RecallIndexedPct": 74.38,
+        "top1RecallPct": 71.84,
+        "top5Hits": 1561,
+        "top5RecallIndexedPct": 86.2,
+        "top5RecallPct": 83.25,
+        "unannotatedGeneMisses": 64,
+        "zeroSharedIcScore": 0
+      },
+      "fullSolvedStore": {
+        "evaluatedCases": 10278,
+        "hpoRelease": "v2022-12-15",
+        "indexedEvaluatedCases": 8073,
+        "missingFromG2pIndex": 2205,
+        "rankBuckets": {
+          "rank1": 2210,
+          "rank2to5": 1243,
+          "rank6to10": 480,
+          "rankGt10OrMiss": 6345
+        },
+        "temporalLeakageFree": false,
+        "top10Hits": 3933,
+        "top10RecallIndexedPct": 48.72,
+        "top10RecallPct": 38.27,
+        "top1Hits": 2210,
+        "top1RecallIndexedPct": 27.38,
+        "top1RecallPct": 21.5,
+        "top5Hits": 3453,
+        "top5RecallIndexedPct": 42.77,
+        "top5RecallPct": 33.6,
+        "unannotatedGeneMisses": 2205,
+        "zeroSharedIcScore": 0
+      },
+      "post2022Combined": {
+        "evaluatedCases": 2928,
+        "hpoRelease": "v2022-12-15",
+        "indexedEvaluatedCases": 1260,
+        "missingFromG2pIndex": 1668,
+        "rankBuckets": {
+          "rank1": 195,
+          "rank2to5": 85,
+          "rank6to10": 33,
+          "rankGt10OrMiss": 2615
+        },
+        "temporalLeakageFree": false,
+        "top10Hits": 313,
+        "top10RecallIndexedPct": 24.84,
+        "top10RecallPct": 10.69,
+        "top1Hits": 195,
+        "top1RecallIndexedPct": 15.48,
+        "top1RecallPct": 6.66,
+        "top5Hits": 280,
+        "top5RecallIndexedPct": 22.22,
+        "top5RecallPct": 9.56,
+        "unannotatedGeneMisses": 1668,
+        "zeroSharedIcScore": 0
+      },
+      "temporalHoldout1874": {
+        "evaluatedCases": 1874,
+        "hpoRelease": "v2022-12-15",
+        "indexedEvaluatedCases": 691,
+        "missingFromG2pIndex": 1183,
+        "rankBuckets": {
+          "rank1": 150,
+          "rank2to5": 47,
+          "rank6to10": 13,
+          "rankGt10OrMiss": 1664
+        },
+        "temporalLeakageFree": true,
+        "top10Hits": 210,
+        "top10RecallIndexedPct": 30.39,
+        "top10RecallPct": 11.21,
+        "top1Hits": 150,
+        "top1RecallIndexedPct": 21.71,
+        "top1RecallPct": 8.0,
+        "top5Hits": 197,
+        "top5RecallIndexedPct": 28.51,
+        "top5RecallPct": 10.51,
+        "unannotatedGeneMisses": 1183,
+        "zeroSharedIcScore": 0
+      },
+      "totalJsonPhenopackets": 10377
+    },
+    "splitLock": {
+      "frozenSplit": {
+        "cohort-flow.json": "b2301b576db10a74cfbc723795d5d8d51418340d23f56c3e74453f1214ba972f",
+        "heldout-labels.jsonl": "473afd1282838e35acbbf8beb6af16e7419eb0270bd360ab3dee78ce6905b001",
+        "phenotypes.jsonl": "bf3b287a154b1be76ad986d86ab9bfb90bdcbb541cc8e93ee1e0a7d56ef85a10",
+        "split.jsonl": "64d98dbf8c655ddcd159cadba48d706235bf077ff8aa6568a1f6f36c4db0e978"
+      },
+      "schemaVersion": 1
+    },
+    "hebe19AbsorptionVerification": {
+      "absorbedGatesPassed": [
+        "VCF_LEFT_ALIGN_PARSIMONY",
+        "NEGATED_HPO_ANCESTOR_PRUNE_AND_CONTRADICTION",
+        "PER_TRANSCRIPT_VEP_AGGREGATION_NO_DOUBLE_COUNT",
+        "CLINGEN_BA1_MIN_AN_2000_AND_EXCEPTIONS",
+        "EXTERNAL_PROPOSAL_CONTAINMENT_RETIRED_PP5_BP6"
+      ],
+      "coreModuleRelpath": "rare19_v2/hebe19_1_core.py",
+      "coreModuleSha256": "4b8724448fc105550651761a7ca2d90acd06af0698ae3ed377e101e284a4681d",
+      "negativeControlsRejected": 6,
+      "schema": "galenos.rare19-hebe19-1-absorption.v1",
+      "sourceArchivePath": "HEBE (local archive path redacted)",
+      "status": "PASS"
+    },
+    "inputProvenance": [
+      {
+        "label": "split-lock.json",
+        "records": 4,
+        "relPath": "rare19_v2/split-lock.json",
+        "sha256": "51ffff7e933738a81750d90d43357f402054f61fd3869d89cbd0238a66944d42"
+      },
+      {
+        "label": "clingen-panel.vcf.gz",
+        "records": 8667,
+        "relPath": "rare19_v2/clingen-panel.vcf.gz",
+        "sha256": "240a1ad21bbfb6245c34c588be118f1dda2cdc14200e7c21a377304449bf0466"
+      },
+      {
+        "label": "clingen-truth.json.gz",
+        "records": 8667,
+        "relPath": "rare19_v2/clingen-truth.json.gz",
+        "sha256": "f27bf6e7b98574eb9277e69651a8288bbad760e544ea1fc1e1638dfaf17ae0c7"
+      },
+      {
+        "label": "literature.json.gz",
+        "records": 96,
+        "relPath": "rare19_v2/literature.json.gz",
+        "sha256": "379febffc84d926632a5ef77ee515744936479024c21cbf4031b14a6fc519b39"
+      },
+      {
+        "label": "knowledge.json.gz",
+        "records": 10560,
+        "relPath": "rare19_v2/knowledge.json.gz",
+        "sha256": "f43cc0449f4355906f3562101f6de51c93ac63781bded21b982e034a98cf1edb"
+      },
+      {
+        "label": "phenopackets.zip",
+        "records": 10377,
+        "relPath": "rare19_v2/phenopackets.zip",
+        "sha256": "d0c70005bb09b87035087516252b6b539fbc0415be7c664b73c9cde7eedf205a"
+      },
+      {
+        "label": "hp.obo",
+        "records": 16810,
+        "relPath": "rare19_v2/hp.obo",
+        "sha256": "978a9afc2e6fb82db5f2544f98ff25fbd6d9f052c459a35454a1303f1255e092"
+      },
+      {
+        "label": "genes_to_phenotype.txt",
+        "records": 268056,
+        "relPath": "rare19_v2/genes_to_phenotype.txt",
+        "sha256": "a66d2b20b916e19cf568bc450407e3c41d235b1efbc068046d36483591f8cc49"
+      },
+      {
+        "label": "publication-dates.tsv",
+        "records": 1733,
+        "relPath": "rare19_v2/publication-dates.tsv",
+        "sha256": "40c4b5827f8c3ad90861b899da20f61bfdf636a49e94615d4ef0f86ebe2fc7d5"
+      },
+      {
+        "label": "hgnc-20221001.tsv",
+        "records": 43221,
+        "relPath": "rare19_v2/hgnc-20221001.tsv",
+        "sha256": "3cb0f6f85262ce5d1d7ad52d8ef81e0b5a9cd4536ada39f2911bdfc3b6a1176c"
+      },
+      {
+        "label": "cases.json",
+        "records": 480,
+        "relPath": "rare19_v2/cases.json",
+        "sha256": "5ba672a886ddaa34cd0313c26ace6558f3372dee8c509deafe7ff25504efb223"
+      },
+      {
+        "label": "cases.zip",
+        "records": 480,
+        "relPath": "rare19_v2/cases.zip",
+        "sha256": "9fbbaece35944f03fdd1156497819d752894532ed669271de3a4df7ce67fbbea"
+      },
+      {
+        "label": "hpo_2026_09_01/hp.obo",
+        "records": 19894,
+        "relPath": "rare19_v2/hpo_2026_09_01/hp.obo",
+        "sha256": "93dace952fcb3ec4728818857f6ba76bc2d5312f4d83266519b8694b8e798f22"
+      },
+      {
+        "label": "hpo_2026_09_01/genes_to_phenotype.txt",
+        "records": 333984,
+        "relPath": "rare19_v2/hpo_2026_09_01/genes_to_phenotype.txt",
+        "sha256": "507a17bff9c49e6329fbd88b1f91734fa7e9fdea5c06304044c0892eb6ab248c"
+      }
+    ]
+  },
+  "public_extract_canonical_sha256": "9eafcce1184ba20a1be533b41905246a147e9dabfdc8392519f4d85d4765801f",
+  "canonical_hash_procedure": "SHA-256 of compact sorted-key ASCII JSON (separators=(',',':'), sort_keys=True, ensure_ascii=True) computed with the self-referential key 'public_extract_canonical_sha256' excluded.",
+  "synthetic_diagnostic_panel_breakdown_non_patient": {
+    "total_synthetic_panels": 480,
+    "dev_positive_panels": 120,
+    "blind_positive_panels": 120,
+    "blind_negative_panels": 240,
+    "blind_negative_fp_threshold": "topJointPosterior >= 0.80 (rare19_v2/orchestrate.py:626)",
+    "blind_negative_fp_count": 7,
+    "blind_negative_tn_count": 233,
+    "blind_negative_specificity_pct": 97.08
+  }
+}

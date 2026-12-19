@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -13,11 +14,14 @@ from kits.i03_mbrset_camera_shift_compat import run_mbrset_counterfactuals
 
 
 class TestGalenosPublicMirror(unittest.TestCase):
-    def test_p7_hygiene_on_public_aggregate_packs(self):
-        for rel in (
+    def test_p7_hygiene_on_all_public_aggregate_packs(self):
+        packs = (
             "verification-packs/pack01-brset-mbrset/public_aggregate_evidence.json",
             "verification-packs/pack02-eicu-62h/public_aggregate_evidence.json",
-        ):
+            "verification-packs/pack03-ecg/public_aggregate_evidence.json",
+            "verification-packs/pack04-rare-genomics/public_aggregate_evidence.json",
+        )
+        for rel in packs:
             doc = json.loads((ROOT / rel).read_text(encoding="utf-8"))
             errs = audit_p7_differential_suppression(doc, threshold=10, path=rel)
             self.assertEqual(errs, [], f"P7 error in {rel}: {errs}")
@@ -38,6 +42,16 @@ class TestGalenosPublicMirror(unittest.TestCase):
                 self.assertTrue(item.get("passed", True), item)
         else:
             self.assertTrue(res)
+
+    def test_vitaldb_zero_egress_synthetic_smoke(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "kits/b03-vitaldb-transfer-kit/vitaldb_transfer_kit.py"), "--synthetic-smoke"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"VitalDB smoke failed:\n{proc.stdout}\n{proc.stderr}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "GALENOS Public Audit Harness & Verification Packs"
+message: "If you use this software or verification packs in your research, please cite this repository and the corresponding permanent Zenodo archive DOI."
+type: software
+authors:
+  - family-names: "Lee"
+    given-names: "Byung Chul (Alex)"
+    email: "alex@risconlabs.com"
+    orcid: "https://orcid.org/0009-0009-6157-1839"
+    affiliation: "RISCON Labs (GALENOS Medical Research Group), Seoul, Republic of Korea"
+repository-code: "https://github.com/RISCON-Labs/galenos-public"
+url: "https://galenos.risconlabs.com/evidence/"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-19"
+keywords:
+  - medical-ai-audit
+  - clinical-utility
+  - calibration
+  - decision-curve-analysis
+  - selective-prediction
+  - diabetic-retinopathy
+  - critical-care
+  - electrocardiogram
+  - rare-disease-genomics
+  - human-phenotype-ontology
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25403041"
+    description: "Wave-1 Pack #01 (Concept DOI): BRSET to mBRSET pure zero-shot diabetic retinopathy audit"
+  - type: doi
+    value: "10.5281/zenodo.25403056"
+    description: "Wave-1 Pack #02 (Concept DOI): MIMIC-IV to eICU-CRD 62-hospital ICU mortality transportability audit"
+  - type: doi
+    value: "10.5281/zenodo.25406003"
+    description: "Wave-2 Pack #03 (Concept DOI): MIMIC-IV-ECG 12-lead to Lead-I scope and attenuation audit"
+  - type: doi
+    value: "10.5281/zenodo.25406005"
+    description: "Wave-2 Pack #04 (Concept DOI): Rare disease HPO temporal lag and blind 20-gene ClinGen ACMG-28 VUS-HOLD audit"
