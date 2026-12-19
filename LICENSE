@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Note on Non-Code Artifacts:
-P7-sanitized aggregate JSON verification files, reporting checklists (CSV), and
-BibTeX bibliography files under `verification-packs/` are licensed under
-Creative Commons Attribution 4.0 International (CC BY 4.0).
-No raw clinical data, medical images, patient identifiers, or trained model
-weights derived from credentialed PhysioNet datasets are included in this
-repository.
