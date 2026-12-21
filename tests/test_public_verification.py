@@ -53,6 +53,24 @@ class TestGalenosPublicMirror(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, f"VitalDB smoke failed:\n{proc.stdout}\n{proc.stderr}")
 
+    def test_partner_offline_ecg_kit_5_gates(self):
+        proc = subprocess.run(
+            ["bash", str(ROOT / "kits/b03-ecg-utility-audit/partner_offline_kit/run_offline_smoke.sh")],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"Partner offline ECG smoke failed:\n{proc.stdout}\n{proc.stderr}")
+        summary = json.loads(proc.stdout.strip().splitlines()[-1] if proc.stdout.strip().startswith("{") is False else proc.stdout) if False else None
+        self.assertIn('"all_5_gates_passed": true', proc.stdout)
+
+    def test_p3_and_p4_v3_audit_reports_pass(self):
+        p3_audit = json.loads((ROOT / "kits/b03-ecg-utility-audit/stage_b_public_evidence/AUDIT_REPORT_v3.json").read_text(encoding="utf-8"))
+        p4_audit = json.loads((ROOT / "evidence/p4-rare19-v3/AUDIT_REPORT_v3.json").read_text(encoding="utf-8"))
+        self.assertTrue(p3_audit.get("all_gates_pass"), p3_audit)
+        self.assertTrue(p4_audit.get("all_gates_pass"), p4_audit)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,11 @@
 {
-  "abstract_words": 292,
+  "target_journal": "Journal of Electrocardiology (Traditional Subscription Route, USD 0 APC)",
+  "manuscript_version": "v3.3",
+  "abstract_words": 297,
   "abstract_cap_pass": true,
-  "body_words_excl_tables": 3765,
+  "body_words_excl_tables": 3636,
   "body_cap_pass": true,
+  "highlights_box_present": true,
   "clinical_perspective_box_present": true,
   "figures": 3,
   "tables": 3,
@@ -14,11 +17,17 @@
   "undefined_citations": [],
   "inline_backticks": 0,
   "inline_backticks_zero_pass": true,
+  "forbidden_jargon_terms_enforced": 47,
   "internal_jargon_hits": {},
+  "auxiliary_docs_jargon_hits": {},
   "internal_jargon_zero_pass": true,
   "seoul_hits": 0,
   "busan_hits": 3,
   "json_numerical_anchors_checked": 55,
   "missing_json_anchors": [],
-  "all_gates_pass": true
+  "all_gates_pass": true,
+  "tiff_figures_present": true,
+  "supplementary_starts_with_supplementary_material": true,
+  "jelectrocardiol_cover_letter_present": true,
+  "circ_pho_cover_letter_status": "synchronized_archival_redirect_note"
 }

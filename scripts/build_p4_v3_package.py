@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""Build complete publication-grade P4 (RARE19) v3 package for medRxiv & JMG/EJHG/JAMIA.
+"""Build complete publication-grade GALENOS P4 (RARE19) v3.5 package.
 
-Generates in `evidence/p4-rare19-v3/`:
+Generates in `<GALENOS_ROOT>/docs/preprint/journal-submissions/jmg-pack04/v3_journal_ready/`:
   - manuscript_jmg_v3.md / .docx
-  - manuscript_medrxiv_v3.pdf (typeset via headless Chrome with embedded 300-DPI figures)
-  - supplementary_appendix_s1_v3.md / .docx / .pdf (Tables S1-S6 auto-populated from JSON)
-  - cover_letter_jmg_v3.md / .docx
-  - figures/ (3x 300-DPI PNG copies)
-  - p4_journal_benchmark_v3.json (machine-readable evidence archive)
-  - AUDIT_REPORT_v3.json (strict 20-gate quality & numerical consistency verifier)
+  - manuscript_medrxiv_v3.pdf (typeset via headless Chrome with %20-encoded file:// URIs)
+  - supplementary_appendix_s1_v3.md / .docx / .pdf (Tables S1-S8 auto-populated from JSON, incl. SHA-256 digests)
+  - cover_letter_jmg_v3.md / .docx (auto-populated from JSON; aligned licenses & training-set scopes)
+  - checklist_tripod_ai_ga4gh_v3.csv (explicit Items 18c, 18d, 19)
+  - figures/ (3x 300-DPI PNG copies + 3x LZW-compressed 300-DPI TIFF exports Figure_1.tif..Figure_3.tif)
+  - p4_journal_benchmark_v3.json & p4_v32_p0_controls.json (canonical machine-readable evidence archives)
+  - AUDIT_REPORT_v3.json (exhaustive numerical, CI, table-cell, SHA-256, and terminology verifier)
   - MANIFEST.sha256
 """
 from __future__ import annotations
 
+import argparse
+import csv
 import hashlib
 import html
+import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -27,19 +32,26 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Inches, Pt
 
-SRC_DIR = Path(__import__("os").environ.get("GALENOS_P4_OUT_DIR", str(Path(__file__).resolve().parents[1] / "evidence" / "p4-rare19-v3")))
-OUT_DIR = Path(__import__("os").environ.get("GALENOS_P4_PKG_DIR", str(Path(__file__).resolve().parents[1] / "evidence" / "p4-rare19-v3")))
-CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+CHROME_CANDIDATES = [
+    Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+    Path("/usr/bin/google-chrome"),
+    Path("/usr/bin/chromium"),
+    Path("/usr/bin/chromium-browser"),
+]
 
 FORBIDDEN_JARGON = [
     "RARE19-F1", "VUS-HOLD", "fail-closed", "burned", "TESTIED",
     "Track G01", "S-2026", "NAS 1", "RISCON-PC", "humanAuditorSignature",
     "self-audit", "G1.1", "G1.2", "G1.3", "rare19_v2", "(Alex)", "Dr. Lee",
     "catastrophic", "chasm", "massive", "dramatic", "orthogonal",
-    "back-ingestion", "proved", "strict five-tier",
+    "back-ingestion", "proved", "strict five-tier", "Strict 5-Tier",
     "curation overlap", "post-2022-curated", "inflated", "closely paralleling",
+    "Within-Index Inflation", "ontology-leakage dynamic", "leakage-free",
+    "Prospective Consistency Check", "post-2022-phenopacketed",
+    "entering Phenopacket Store after 2022", "exon-level PVS1 failures",
+    "26 verified references",
 ]
 
 
@@ -47,7 +59,12 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
     s22 = data["hpo_snapshots"]["v2022_12_15"]
     s26 = data["hpo_snapshots"]["v2026_09_01"]
     nest = data["exact_set_nesting_2022_vs_2026"]
+    da = data["deduplication_audit"]
+    da22 = da["v2022_12_15_ncbi"]
+    da26 = da["v2026_09_01_ncbi"]
+    dig = data["input_sha256_digests"]
     t22 = data["hpo_test_2024_2025_v2022_ncbi"]
+    sym22 = data["hpo_test_2024_2025_v2022_symbol_only_sensitivity"]
     a22 = data["hpo_after_2025_v2022_ncbi"]
     a26 = data["hpo_after_2025_v2026_ncbi"]
     cg = data["clingen_40gene_audit"]
@@ -55,52 +72,68 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
     pvs1 = cg["all_37_lof_gene_pvs1_audit"]
     vf = cg["blind_ref_vus_overcall_forensics"]
 
+    p22 = da22["periods"]
+    p26 = da26["periods"]
+    n_rescued_mttv = t22["n_indexed_cases"] - sym22["n_indexed_cases"]
+
     lines: list[str] = [
         "# Supplementary Appendix S1",
         "",
-        "**Title:** Decomposing Within-Gene Ontology Annotation Convergence in Rare-Disease Phenotype Prioritization and Grouped Variant-Classification Trade-Offs Across 40 ClinGen Genes",
+        "**Title:** Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes",
         "**Author:** Byung Chul Lee (ORCID: 0009-0009-6157-1839), Independent Researcher, RISCON Labs, Busan, Republic of Korea",
         "",
         "---",
         "",
-        "## Supplementary Table S1. Public Corpus Inventory, Schema Versions, and Exact Set Nesting",
+        "## Supplementary Table S1. Public Input Corpora, Cryptographic SHA-256 Digests, Schema Versions, and Order-Independent Period-Set Deduplication",
         "",
-        "| Resource | Release / Snapshot | Key Dimensions | Notes |",
-        "| :--- | :--- | :--- | :--- |",
-        "| GA4GH Phenopacket Store | v0.1.27 | 11,079 zip entries; 10,377 JSON cases; 9,030 cases with 132,795 excluded HPO terms | Deduplicated by (gene, variant calls, positive HPO set) across 1,733 PMIDs |",
-        f"| Human Phenotype Ontology (Frozen) | v2022-12-15 | {s22['activeTerms']:,} active terms; {s22['genes']:,} genes; {s22['diseases']:,} diseases; {s22['g2pRows']:,} rows ({s22['schemaCols']}-column format) | Primary leakage-free temporal benchmark snapshot |",
-        f"| Human Phenotype Ontology (Contemporary) | v2026-09-01 | {s26['activeTerms']:,} active terms; {s26['genes']:,} genes; {s26['diseases']:,} diseases; {s26['g2pRows']:,} rows ({s26['schemaCols']}-column format) | Schema-corrected parser recovers all {s26['diseases']:,} disease profiles |",
-        "| HGNC Gene Nomenclature | 2022-10-01 | Approved symbols + NCBI Gene IDs | NCBI ID normalization rescues 10 MT-TV (TRNV) cases in HPO v2022-12-15 |",
-        f"| 2024–2025 Exact Cross-Release Matching | v2022 vs v2026 | n = {nest['n_2022']:,} (v2022) vs n = {nest['n_2026']:,} (v2026); exact matched n = {nest['exact_matched_n']:,} | Strict nesting verified (0 v2022-only; 1 v2026-only SMARCB1 case excluded from matched comparison) |",
-        "| ClinGen VCEP 40-Gene Panel | GRCh38 | 8,667 variants: 20 dev genes (3,817 variants) / 20 held-out genes (4,850 variants: 1,890 P/LP, 1,324 B/LB, 1,636 reference VUS) | Zero gene overlap; all 8,667 evaluated keys excluded from codon/hotspot catalog |",
+        "| Public Input Resource | Release / File | Key Dimensions | Raw Input SHA-256 Digest | Notes |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+        f"| GA4GH Phenopacket Store | v0.1.27 (phenopackets.zip) | {da22['zip_total_entries']:,} entries; {da22['zip_json_cases']:,} JSON cases; {da22['cases_with_excluded_hpo_terms']:,} cases with {da22['total_excluded_hpo_annotations']:,} excluded HPO annotations | {dig['phenopackets_v0_1_27_zip']['sha256']} | Order-independent deduplicated by (HGNC gene, variant descriptors, positive HPO set) after canonical sort by (pub_date, PMID, archive path) |",
+        f"| PubMed Publication Dates | publication-dates.tsv | 1,733 resolved PMIDs ({dig['publication_dates_tsv']['bytes']:,} bytes) | {dig['publication_dates_tsv']['sha256']} | Defines disjoint windows: ≤ 2022-12-20, 2022-12-21 to 2023-12-31, 2024-01-01 to 2025-12-31, and > 2025-12-31 |",
+        f"| Frozen HPO Ontology Graph | v2022-12-15 (hp.obo) | {s22['activeTerms']:,} active terms ({dig['hpo_v2022_12_15_obo']['bytes']:,} bytes) | {dig['hpo_v2022_12_15_obo']['sha256']} | Primary frozen pre-cutoff HPO reference ontology snapshot |",
+        f"| Frozen HPO Gene-to-Phenotype | v2022-12-15 (genes_to_phenotype.txt) | {s22['genes']:,} genes; {s22['diseases']:,} diseases; {s22['g2pRows']:,} rows ({s22['schemaCols']}-column format) | {dig['hpo_v2022_12_15_g2p']['sha256']} | Legacy 9-column G2P format (frequency col 6; disease ID col 9) |",
+        f"| Contemporary HPO Ontology Graph | v2026-09-01 (hp.obo) | {s26['activeTerms']:,} active terms ({dig['hpo_v2026_09_01_obo']['bytes']:,} bytes) | {dig['hpo_v2026_09_01_obo']['sha256']} | Contemporary HPO ontology DAG snapshot |",
+        f"| Contemporary HPO Gene-to-Phenotype | v2026-09-01 (genes_to_phenotype.txt) | {s26['genes']:,} genes; {s26['diseases']:,} diseases; {s26['g2pRows']:,} rows ({s26['schemaCols']}-column format) | {dig['hpo_v2026_09_01_g2p']['sha256']} | Schema-updated 6-column G2P format (frequency col 5; disease ID col 6); unified parser recovers all {s26['diseases']:,} disease profiles |",
+        f"| HGNC Gene Nomenclature | 2022-10-01 (hgnc-20221001.tsv) | Approved symbols + NCBI Gene IDs ({dig['hgnc_2022_10_01_tsv']['bytes']:,} bytes) | {dig['hgnc_2022_10_01_tsv']['sha256']} | NCBI Gene ID normalization rescues {n_rescued_mttv} deduplicated MT-TV (TRNV) evaluation cases in HPO v2022-12-15 |",
+        f"| ClinGen VCEP Truth Assertions | GRCh38 (clingen-truth.json.gz) | 8,667 expert-curated variants across 40 gene-disjoint genes | {dig['clingen_truth_json_gz']['sha256']} | 20 dev genes (3,817 variants: 2,112 P/LP, 685 B/LB, 1,020 VUS); 20 held-out genes (4,850 variants: 1,890 P/LP, 1,324 B/LB, 1,636 VUS) |",
+        f"| ClinGen Variant & Gene Feature Table | GRCh38 (knowledge.json.gz) | Public gnomAD AF, REVEL, SpliceAI, CADD, constraint, non-panel codons | {dig['clingen_knowledge_json_gz']['sha256']} | All 8,667 evaluated variant keys excluded prior to constructing non-panel codon/hotspot lookup tables |",
+        f"| ClinGen Locked Gene-Split Manifest | GRCh38 (literature.json.gz) | Locked 20-development / 20-held-out gene partition metadata | {dig['clingen_literature_json_gz']['sha256']} | Zero gene overlap between development and held-out sets |",
+        "",
+        "**Order-Independent Temporal Deduplication Accounting (HPO v2022-12-15 vs HPO v2026-09-01):**",
+        f"- Pre-cutoff reference (≤ 2022-12-20): {p22['pre_cutoff_le_2022_12_20']['kept_deduplicated_cases']:,} deduplicated cases ({p22['pre_cutoff_le_2022_12_20']['raw_eligible_cases']:,} raw eligible; {p22['pre_cutoff_le_2022_12_20']['excluded_within_period_duplicate_cases']:,} within-window duplicates) under v2022-12-15 vs {p26['pre_cutoff_le_2022_12_20']['kept_deduplicated_cases']:,} ({p26['pre_cutoff_le_2022_12_20']['raw_eligible_cases']:,} raw; {p26['pre_cutoff_le_2022_12_20']['excluded_within_period_duplicate_cases']:,} within-window duplicates) under v2026-09-01 (strict nesting: 0 v2022-only cases).",
+        f"- Development selection (2022-12-21 to 2023-12-31): {p22['dev_2022_12_21_to_2023_12_31']['kept_deduplicated_cases']:,} deduplicated cases across {p22['dev_2022_12_21_to_2023_12_31']['kept_unique_genes']} genes ({p22['dev_2022_12_21_to_2023_12_31']['raw_eligible_cases']:,} raw; {p22['dev_2022_12_21_to_2023_12_31']['excluded_within_period_duplicate_cases']} within-window duplicates; 0 cross-period duplicates) in both releases.",
+        f"- Primary evaluation (2024-01-01 to 2025-12-31): n = {nest['n_2022']:,} deduplicated cases ({p22['eval_2024_01_01_to_2025_12_31']['raw_eligible_cases']:,} raw; {p22['eval_2024_01_01_to_2025_12_31']['excluded_within_period_duplicate_cases']} within-window duplicates; 0 cross-period duplicates) under v2022-12-15 vs n = {nest['n_2026']:,} ({p26['eval_2024_01_01_to_2025_12_31']['raw_eligible_cases']:,} raw) under v2026-09-01; exact matched n = {nest['exact_matched_n']:,} across 173 genes (61 common genes, n = {t22['n_indexed_cases']}; {da['absent_in_2022_n_genes']} absent genes, n = {da['absent_in_2022_n_cases']:,}, with {da['entered_v2026_n_genes']} genes / {da['entered_v2026_n_cases']:,} cases entering v2026-09-01 and 4 genes / 64 cases unindexed in both; 1 v2026-only SMARCB1 case excluded from matched comparison).",
+        f"- Post-2025 holdout (> 2025-12-31): n = {p22['post_2025_gt_2025_12_31']['kept_deduplicated_cases']} deduplicated cases across {p22['post_2025_gt_2025_12_31']['kept_unique_genes']} genes ({p22['post_2025_gt_2025_12_31']['raw_eligible_cases']} raw; {p22['post_2025_gt_2025_12_31']['excluded_within_period_duplicate_cases']} within-window duplicates; 0 cross-period overlaps across all six pairwise window comparisons including 2024–2025 evaluation vs post-2025 holdout).",
         "",
         "---",
         "",
-        "## Supplementary Table S2. ClinGen 40-Gene Disjoint Partition and LoF Mechanism Classification",
+        "## Supplementary Table S2. ClinGen 40-Gene Disjoint Partition, Heuristic LoF-Eligibility Filter, and Development-Fitted Parameters",
         "",
-        f"- **20 Development Genes (n = 3,817 variants):** {', '.join(cg['dev_genes'])}",
-        f"- **20 Held-Out Genes (n = 4,850 variants):** {', '.join(cg['blind_genes'])}",
-        f"- **3 Non-LoF / Gain-of-Function Genes ({cg['n_variants_in_3_non_lof_genes']} variants; PVS1 suppressed):** {', '.join(cg['gof_non_lof_genes'])}",
+        f"- **20 Development Genes (n = 3,817 total variants: 2,112 P/LP, 685 B/LB [2,797 definitive], 1,020 reference VUS):** {', '.join(cg['dev_genes'])}",
+        f"- **20 Held-Out Evaluation Genes (n = 4,850 total variants: 1,890 P/LP, 1,324 B/LB [3,214 definitive], 1,636 reference VUS):** {', '.join(cg['blind_genes'])}",
+        f"- **3 Heuristic LoF-Ineligible Genes ({cg['n_variants_in_3_non_lof_genes']} variants; PVS1 suppressed via heuristic <3 non-panel established P/LP entries or <10% canonical LoF among established P/LP entries and gnomAD LOEUF ≥ 0.35; not asserted as biologically proven gain-of-function):** {', '.join(cg['gof_non_lof_genes'])}",
         f"- **37 LoF-Eligible Genes ({cg['n_variants_in_37_lof_genes']:,} variants)**",
-        f"- **Development-Fitted Parameters:** REVEL tie-breaker scale = {cg['dev_tuned_revel_scale']:.5f} (unbounded dev opt = {cg['dev_tuned_revel_scale_unbounded']:.4f}); ACMG-28 Platt intercept = {cg['dev_platt_params']['intercept']:.4f}, slope = {cg['dev_platt_params']['slope']:.4f}; 7-Feature LogReg OOF Platt intercept = {cg['fair_logreg_platt_params']['intercept']:.4f}, slope = {cg['fair_logreg_platt_params']['slope']:.4f}; dev-tuned cutoffs p_low = {cg['fair_logreg_dev_tuned_cutoffs']['p_low']:.2f}, p_high = {cg['fair_logreg_dev_tuned_cutoffs']['p_high']:.2f}.",
+        f"- **Development-Fitted Parameters:** REVEL tie-breaker scale = {cg['dev_tuned_revel_scale']:.5f} (unbounded dev opt = {cg['dev_tuned_revel_scale_unbounded']:.4f}); ACMG-28 in-sample Platt (fitted on n = 2,797 definitive dev scores) intercept = {cg['dev_platt_params']['intercept']:.4f}, slope = {cg['dev_platt_params']['slope']:.4f}; Binary 7-Feature LogReg (L2 = 0.002, standardized on n = 2,797 definitive dev variants) 5-fold gene-grouped OOF Platt intercept = {cg['fair_logreg_platt_params']['intercept']:.4f}, slope = {cg['fair_logreg_platt_params']['slope']:.4f}; dev-tuned cutoffs p_low = {cg['fair_logreg_dev_tuned_cutoffs']['p_low']:.2f}, p_high = {cg['fair_logreg_dev_tuned_cutoffs']['p_high']:.2f}; Three-Class Multinomial & Ordinal LogReg (L2 = 0.005, standardized on all n = 3,817 dev variants including 1,020 reference VUS).",
         f"- **Held-Out Tie-Breaker Sensitivity (AUROC / AUPRC):** w=0.0 ({cg['tiebreaker_sensitivity_heldout']['w_0.0_points_only']['auroc']:.4f} / {cg['tiebreaker_sensitivity_heldout']['w_0.0_points_only']['auprc']:.4f}), w=1.0 ({cg['tiebreaker_sensitivity_heldout']['w_1.0']['auroc']:.4f} / {cg['tiebreaker_sensitivity_heldout']['w_1.0']['auprc']:.4f}), w=2.5 ({cg['tiebreaker_sensitivity_heldout']['w_2.5_capped']['auroc']:.4f} / {cg['tiebreaker_sensitivity_heldout']['w_2.5_capped']['auprc']:.4f}), unbounded w={cg['dev_tuned_revel_scale_unbounded']:.2f} ({[v for k, v in cg['tiebreaker_sensitivity_heldout'].items() if k.endswith('_unbounded')][0]['auroc']:.4f} / {[v for k, v in cg['tiebreaker_sensitivity_heldout'].items() if k.endswith('_unbounded')][0]['auprc']:.4f}).",
         "",
         "---",
         "",
-        "## Supplementary Table S3. Post-2025 Prospective Consistency Check (n = 68 Cases, 9 Genes)",
+        f"## Supplementary Table S3. Post-2025 Holdout Consistency Check (n = {a22['n_total_cases']} Deduplicated Cases, {a22['n_unique_genes_all']} Genes)",
         "",
-        f"Cases published after 2025-12-31 (n = {a22['n_total_cases']}; {a22['n_indexed_cases']} indexed across {a22['n_unique_genes_indexed']} genes in HPO v2022-12-15 vs {a26['n_indexed_cases']} indexed across {a26['n_unique_genes_indexed']} genes in HPO v2026-09-01) reproduced the exact same ontology-leakage dynamic:",
+        f"Order-independent deduplicated cases published after 2025-12-31 (n = {a22['n_total_cases']}; {a22['n_indexed_cases']} cases indexed across {a22['n_unique_genes_indexed']} genes in HPO v2022-12-15 vs {a26['n_indexed_cases']} cases indexed across {a26['n_unique_genes_indexed']} genes in HPO v2026-09-01; zero signature overlap with earlier windows) reproduced the same common-gene net cross-release effect and index-expansion pattern (87.88%–90.91% across the seven positive-query semantic rankers and 81.82% for LIRICAL-Style LR Pos+Neg):",
         "",
         "| Method | Frozen 2022 All Top-5 (%) | Frozen 2022 Indexed Top-5 (%) | Contemporary 2026 All Top-5 (%) |",
         "| :--- | :---: | :---: | :---: |",
     ]
     for m_key, m_lbl in [
         ("M1_GALENOS_v3_Hybrid_BMA", "Hybrid Disease+Gene BMA"),
-        ("B3_Resnik_Sym_BMA", "Symmetric Resnik BMA"),
-        ("B2_Phenomizer_Resnik_Asym", "Phenomizer (Asym Resnik)"),
-        ("B5a_Phrank_Gene", "Phrank (Gene-Level)"),
-        ("B6a_LIRICAL_Bayes_PosOnly", "LIRICAL-Style LR (Pos Only)"),
-        ("B6b_LIRICAL_Bayes_PosNeg", "LIRICAL-Style LR (Pos+Neg)"),
+        ("B3_Resnik_Sym_BMA", "Symmetric Resnik BMA (re-impl.)"),
+        ("B4_Lin_Sym_BMA", "Symmetric Lin BMA (re-impl.)"),
+        ("B2_Phenomizer_Resnik_Asym", "Phenomizer Resnik (re-impl.)"),
+        ("B5a_Phrank_Gene", "Phrank Gene-Level (re-impl.)"),
+        ("B5b_Phrank_Disease", "Phrank Disease-Level (re-impl.)"),
+        ("B6a_LIRICAL_Bayes_PosOnly", "LIRICAL-Style LR (Pos Only, re-impl.)"),
+        ("B6b_LIRICAL_Bayes_PosNeg", "LIRICAL-Style LR (Pos+Neg, re-impl.)"),
     ]:
         r22 = a22["methods"][m_key]
         r26 = a26["methods"][m_key]
@@ -110,20 +143,20 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
         "",
         "---",
         "",
-        "## Supplementary Table S4. Paired Gene-Cluster Bootstrap Comparisons vs Hybrid Disease+Gene BMA (HPO v2022-12-15 Indexed, n = 701, 61 Genes)",
+        f"## Supplementary Table S4. Paired Gene-Cluster Bootstrap Comparisons vs Hybrid Disease+Gene BMA (HPO v2022-12-15 Indexed, n = {t22['n_indexed_cases']}, {t22['n_unique_genes_indexed']} Common Genes; 2,000 Replicates)",
         "",
         "| Comparator / Ablation | Δ Case-Weighted Top-5 (pp, 95% CI) | Δ Gene-Macro Top-5 (pp, 95% CI) | Δ Gene-Macro MRR (95% CI) |",
         "| :--- | :---: | :---: | :---: |",
     ])
     paired = t22["paired_vs_best_indexed"]["vs_M1_GALENOS_v3"]["deltas"]
     nice_names = {
-        "B3_Resnik_Sym_BMA": "Symmetric Resnik BMA",
-        "B4_Lin_Sym_BMA": "Symmetric Lin BMA",
-        "B2_Phenomizer_Resnik_Asym": "Phenomizer (Asym Resnik)",
-        "B5a_Phrank_Gene": "Phrank (Gene-Level)",
-        "B5b_Phrank_Disease": "Phrank (Disease-Level)",
-        "B6a_LIRICAL_Bayes_PosOnly": "LIRICAL-Style LR (Pos Only)",
-        "B6b_LIRICAL_Bayes_PosNeg": "LIRICAL-Style LR (Pos+Neg)",
+        "B3_Resnik_Sym_BMA": "Symmetric Resnik BMA (re-impl.)",
+        "B4_Lin_Sym_BMA": "Symmetric Lin BMA (re-impl.)",
+        "B2_Phenomizer_Resnik_Asym": "Phenomizer Resnik (re-impl.)",
+        "B5a_Phrank_Gene": "Phrank Gene-Level (re-impl.)",
+        "B5b_Phrank_Disease": "Phrank Disease-Level (re-impl.)",
+        "B6a_LIRICAL_Bayes_PosOnly": "LIRICAL-Style LR (Pos Only, re-impl.)",
+        "B6b_LIRICAL_Bayes_PosNeg": "LIRICAL-Style LR (Pos+Neg, re-impl.)",
         "B1_Direct_HPO_Jaccard": "Direct HPO Jaccard",
         "B0_Annotation_Breadth_Prior": "Annotation Breadth Prior",
         "A1_v3_Ablation_NoDisease": "Ablation: No Disease Profile",
@@ -144,7 +177,7 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
         "",
         "## Supplementary Table S5. Per-Gene Held-Out Performance Across All 20 Held-Out ClinGen Genes (ACMG-28 Full, n = 4,850)",
         "",
-        "| Gene | Def. n (P/LP, B/LB) | Ref. VUS n | AUROC | Strict 5-Tier Concordant (%) | Discordant Calls | Ref. VUS Overcalled P/LP | Ref. VUS Called B/LB |",
+        "| Gene | Def. n (P/LP, B/LB) | Ref. VUS n | AUROC | Grouped Definitive Concordant (%) | Discordant Calls | Ref. VUS Called P/LP | Ref. VUS Called B/LB |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ])
     for g, pg in sorted(bm_full["per_gene"].items()):
@@ -158,12 +191,12 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
         "",
         "---",
         "",
-        "## Supplementary Table S6. Complete Audit of Benign/Likely Benign Variants Triggering PVS1 Across All 37 LoF Genes (8,150 Variants Out of 8,667 Total)",
+        "## Supplementary Table S6. Complete Audit of ClinGen Reference Benign/Likely Benign Variants Activating PVS1 Across All 37 LoF-Eligible Genes (8,150 Variants Out of 8,667 Total)",
         "",
-        "All seven ClinGen B/LB variants across the 37 LoF-eligible genes that activated a PVS1 criterion without exon-level NMD/splicing filtering are enumerated below:",
+        "All seven ClinGen reference B/LB variants across the 37 LoF-eligible genes that activated a PVS1 criterion without exon-level transcript filtering (discordant with ClinGen reference classifications, consistent with potential NMD escape or alternative transcript usage pending variant-specific transcript adjudication) are enumerated below:",
         "",
-        "| Split | Gene | Variant (GRCh38) | Consequence | PVS1 Strength | ACMG Points | Assigned Tier | gnomAD AF | ClinGen Truth |",
-        "| :--- | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |",
+        "| Split | Gene | Variant (GRCh38) | Consequence | PVS1 Strength | ACMG Points | Assigned Tier | gnomAD AF | ClinGen Reference |",
+        "| :--- | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :--- |",
     ])
     for row in pvs1["blb_false_pvs1_cases"]:
         af_s = f"{row['af']:.2e}" if row["af"] else "0"
@@ -174,21 +207,22 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "**Top Criteria Combinations Driving Held-Out Reference VUS Over-Calling as P/LP (n = 144):**",
+        "**Top Criteria Combinations Driving Held-Out Reference VUS Called P/LP (n = 144; reference discordance, not confirmed clinical harm):**",
         "",
     ])
     for combo, cnt in vf["overcalled_plp_top_criteria"][:8]:
-        lines.append(f"- {combo}: {cnt} variants ({100.0 * cnt / 144.0:.1f}%)")
+        lines.append(f"- {combo}: {cnt} variants ({100.0 * cnt / max(1, vf['overcalled_plp_n']):.1f}%)")
 
+    n_c61 = t22["n_indexed_cases"]
     lines.extend([
         "",
         "---",
         "",
-        "## Supplementary Table S7. Mechanistic Convergence Controls: Vocabulary-Fixed Split, Paired 37-Gene Pre-2023 DiD, and Direct Exact-Term Coverage",
+        "## Supplementary Table S7. Common-Gene Cross-Release Controls: Vocabulary-Fixed Split, Paired 37-Gene Pre-Cutoff DiD (≤ 2022-12-20 vs 2024–2025), and Direct Exact-Term Coverage",
         "",
-        f"Only {p0_data['test61_cases_with_post2022_hpo_terms']}/701 common-gene 2024–2025 cases contained any post-2022 HPO term ({p0_data['test61_total_post2022_hpo_terms']} terms total). Across the exact 37 common genes present in both eras (n = {p0_data['pre2023_common61_n_cases']:,} pre-2023 cases; n = {p0_data['post2024_paired37_n_cases']} 2024–2025 cases), every semantic ranker showed large recall gains on BOTH pre-2023 and 2024–2025 cases with paired 37-gene DiD 95% CIs spanning zero:",
+        f"Only {p0_data['test61_cases_with_post2022_hpo_terms']}/{n_c61} deduplicated common-gene 2024-01-01 to 2025-12-31 cases contained any post-2022 HPO term ({p0_data['test61_total_post2022_hpo_terms']} terms total). Across the exact 37 common genes with eligible cases in both windows (n = {p0_data['pre2023_common61_n_cases']:,} deduplicated ≤ 2022-12-20 cases; n = {p0_data['post2024_paired37_n_cases']} deduplicated 2024–2025 cases; 2,000-replicate paired gene-cluster bootstrap), every semantic ranker showed large cross-release recall gains in both windows with all paired 37-gene DiD 95% CIs spanning zero:",
         "",
-        "| Method | 61g Vocab-Fixed Gain (Annot. / Vocab. +pp) | Pre-2023 37g GM Top-5 (22 → 26, +pp) | 2024–2025 Paired 37g GM Top-5 (22 → 26, +pp) | Paired 37g DiD (pp, 95% CI) |",
+        "| Method | 61g Vocab-Fixed Gain (Cross-Rel. / Vocab. +pp) | ≤2022-12-20 37g GM Top-5 (22 → 26, +pp) | 2024–2025 Paired 37g GM Top-5 (22 → 26, +pp) | Paired 37g DiD (pp, 95% CI) |",
         "| :--- | :---: | :---: | :---: | :---: |",
     ])
     did_m = p0_data["did_and_vocab_split"]
@@ -216,17 +250,18 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
     cov = bi["direct_exact_term_coverage"]
     tg = bi["gene_direct_term_count_growth"]
     g24r = bi["g24_hybrid_bma_top5"]
+    fold_24g = round(cov["post2024_24g_hpo2026"]["exact_100pct_rate_pct"] / max(0.01, cov["post2024_24g_hpo2022"]["exact_100pct_rate_pct"]))
     lines.extend([
         "",
         "**Direct Exact-Term Convergence Forensics (HPO v2022-12-15 → v2026-09-01; genes_to_phenotype.txt lacks citation-level PMID provenance):**",
-        f"- Pre-2023 cases on 37 paired genes (n = {cov['pre2023_37g_hpo2022']['n_cases']:,}): 100% exact-term coverage rose from {cov['pre2023_37g_hpo2022']['exact_100pct_rate_pct']:.2f}% ({cov['pre2023_37g_hpo2022']['exact_100pct_cases']:,}) to {cov['pre2023_37g_hpo2026']['exact_100pct_rate_pct']:.2f}% ({cov['pre2023_37g_hpo2026']['exact_100pct_cases']:,}); gene-macro direct hit {cov['pre2023_37g_hpo2022']['gm_direct_hit_pct']:.2f}% → {cov['pre2023_37g_hpo2026']['gm_direct_hit_pct']:.2f}%.",
-        f"- 2024–2025 cases on 37 paired genes (n = {cov['post2024_37g_hpo2022']['n_cases']}): 100% exact-term coverage rose from {cov['post2024_37g_hpo2022']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_37g_hpo2022']['exact_100pct_cases']}) to {cov['post2024_37g_hpo2026']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_37g_hpo2026']['exact_100pct_cases']}); gene-macro direct hit {cov['post2024_37g_hpo2022']['gm_direct_hit_pct']:.2f}% → {cov['post2024_37g_hpo2026']['gm_direct_hit_pct']:.2f}%.",
-        f"- 2024–2025 cases on 24 post-2022-phenopacketed common genes (n = {cov['post2024_24g_hpo2022']['n_cases']}): 100% exact-term coverage rose 40-fold from {cov['post2024_24g_hpo2022']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_24g_hpo2022']['exact_100pct_cases']}) to {cov['post2024_24g_hpo2026']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_24g_hpo2026']['exact_100pct_cases']}); Hybrid BMA gene-macro Top-5 jumped +{g24r['gm_delta_pp']:.2f} pp ({g24r['gm_2022_pct']:.2f}% → {g24r['gm_2026_pct']:.2f}%).",
-        f"- Mean direct HPO terms per gene: {tg['other_4700_hpo_genes']['n_genes']:,} background HPO genes grew {tg['other_4700_hpo_genes']['ratio_2026_over_2022']:.2f}× ({tg['other_4700_hpo_genes']['mean_direct_terms_2022']:.2f} → {tg['other_4700_hpo_genes']['mean_direct_terms_2026']:.2f}), versus {tg['g37_pre23_and_post24']['ratio_2026_over_2022']:.2f}× for the 37 paired genes ({tg['g37_pre23_and_post24']['mean_direct_terms_2022']:.2f} → {tg['g37_pre23_and_post24']['mean_direct_terms_2026']:.2f}) and {tg['g24_post24_only_in_pstore']['ratio_2026_over_2022']:.2f}× for the 24 post-2022-phenopacketed common genes ({tg['g24_post24_only_in_pstore']['mean_direct_terms_2022']:.2f} → {tg['g24_post24_only_in_pstore']['mean_direct_terms_2026']:.2f}).",
+        f"- Deduplicated ≤ 2022-12-20 cases on 37 paired genes (n = {cov['pre2023_37g_hpo2022']['n_cases']:,}): 100% exact-term coverage rose from {cov['pre2023_37g_hpo2022']['exact_100pct_rate_pct']:.2f}% ({cov['pre2023_37g_hpo2022']['exact_100pct_cases']:,}) to {cov['pre2023_37g_hpo2026']['exact_100pct_rate_pct']:.2f}% ({cov['pre2023_37g_hpo2026']['exact_100pct_cases']:,}); gene-macro direct hit {cov['pre2023_37g_hpo2022']['gm_direct_hit_pct']:.2f}% → {cov['pre2023_37g_hpo2026']['gm_direct_hit_pct']:.2f}%.",
+        f"- Deduplicated 2024-01-01 to 2025-12-31 cases on 37 paired genes (n = {cov['post2024_37g_hpo2022']['n_cases']}): 100% exact-term coverage rose from {cov['post2024_37g_hpo2022']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_37g_hpo2022']['exact_100pct_cases']}) to {cov['post2024_37g_hpo2026']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_37g_hpo2026']['exact_100pct_cases']}); gene-macro direct hit {cov['post2024_37g_hpo2022']['gm_direct_hit_pct']:.2f}% → {cov['post2024_37g_hpo2026']['gm_direct_hit_pct']:.2f}%.",
+        f"- Deduplicated 2024-01-01 to 2025-12-31 cases across the 24 common genes without eligible pre-2022-12-21 cases (n = {cov['post2024_24g_hpo2022']['n_cases']}): 100% exact-term coverage rose {fold_24g}-fold from {cov['post2024_24g_hpo2022']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_24g_hpo2022']['exact_100pct_cases']}) to {cov['post2024_24g_hpo2026']['exact_100pct_rate_pct']:.2f}% ({cov['post2024_24g_hpo2026']['exact_100pct_cases']}); Hybrid BMA gene-macro Top-5 rose +{g24r['gm_delta_pp']:.2f} pp ({g24r['gm_2022_pct']:.2f}% → {g24r['gm_2026_pct']:.2f}%).",
+        f"- Mean direct HPO terms per gene: {tg['other_4700_hpo_genes']['n_genes']:,} background HPO genes grew {tg['other_4700_hpo_genes']['ratio_2026_over_2022']:.2f}× ({tg['other_4700_hpo_genes']['mean_direct_terms_2022']:.2f} → {tg['other_4700_hpo_genes']['mean_direct_terms_2026']:.2f}), versus {tg['g37_pre23_and_post24']['ratio_2026_over_2022']:.2f}× for the 37 paired genes ({tg['g37_pre23_and_post24']['mean_direct_terms_2022']:.2f} → {tg['g37_pre23_and_post24']['mean_direct_terms_2026']:.2f}) and {tg['g24_post24_only_in_pstore']['ratio_2026_over_2022']:.2f}× for the 24 common genes without eligible pre-2022-12-21 cases ({tg['g24_post24_only_in_pstore']['mean_direct_terms_2022']:.2f} → {tg['g24_post24_only_in_pstore']['mean_direct_terms_2026']:.2f}).",
         "",
         "---",
         "",
-        "## Supplementary Table S8. Three-Class VUS-Aware Logistic Comparators (Trained on All 3,817 Dev Variants Incl. 1,020 VUS) and Exhaustive Integer Oracle Pareto Ceilings",
+        "## Supplementary Table S8. Three-Class VUS-Aware Logistic Comparators (Trained on All 3,817 Dev Variants Incl. 1,020 Reference VUS; 2,000-Replicate Cluster CIs) and Unified Exhaustive Integer Oracle Pareto Ceilings",
         "",
         "| Model Regime (20 Held-Out Genes, n = 4,850) | Def. AUROC (95% CI) | GM AUROC | Grouped Conc. (%, 95% CI) | Called Acc. (%) | Def. Discord. (n) | Ref. VUS → P/LP (n, %) | Ref. VUS → B/LB (n, %) | Ref. VUS Kept (%) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -234,10 +269,10 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
     c3v = p0_data["clingen_3class_vus_aware_comparators"]
     for mk, ml in [
         ("M3a_Multinomial3Class_Argmax", "3-Class Multinomial (Argmax)"),
-        ("M3b_Multinomial3Class_SafeTuned", f"3-Class Multinomial (Dev-OOF Safe: p_PLP≥{c3v['dev_tuned_safe_cutoffs']['p_plp_min']:.2f}, p_BLB≥{c3v['dev_tuned_safe_cutoffs']['p_blb_min']:.2f})"),
+        ("M3b_Multinomial3Class_SafeTuned", f"3-Class Multinomial (Dev-OOF Safe ≥98.5% acc: p_PLP≥{c3v['dev_tuned_safe_cutoffs']['p_plp_min']:.2f}, p_BLB≥{c3v['dev_tuned_safe_cutoffs']['p_blb_min']:.2f})"),
         ("M3c_Multinomial3Class_P90", "3-Class Multinomial (Tavtigian p≥0.90)"),
         ("M3d_Ordinal3Class_Argmax", "3-Class Proportional-Odds Ordinal (Argmax)"),
-        ("M3e_Ordinal3Class_SafeTuned", f"3-Class Ordinal (Dev-OOF Safe: p_PLP≥{c3v['dev_tuned_ordinal_safe_cutoffs']['p_plp_min']:.2f}, p_BLB≥{c3v['dev_tuned_ordinal_safe_cutoffs']['p_blb_min']:.2f})"),
+        ("M3e_Ordinal3Class_SafeTuned", f"3-Class Ordinal (Dev-OOF Safe ≥98.0% acc: p_PLP≥{c3v['dev_tuned_ordinal_safe_cutoffs']['p_plp_min']:.2f}, p_BLB≥{c3v['dev_tuned_ordinal_safe_cutoffs']['p_blb_min']:.2f})"),
     ]:
         r = c3v["models"][mk]
         lines.append(
@@ -250,51 +285,59 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
     op = c3v["oracle_pareto_bounds_exact_integer"]
     lines.extend([
         "",
-        "**Infeasible Exhaustive Held-Out Oracle Pareto Ceilings (Exact Integer Constraints Over All Unique Cutpoints; P_PLP ≥ t_p Prioritized on Ties):**",
-        f"- Binary 7-Feature LogReg ({op['Binary_LogReg']['n_unique_tp']}×{op['Binary_LogReg']['n_unique_tb']} unique cutpoints): at VUS→P/LP ≤ 144 and called acc ≥ 2,253/2,282 (98.73%), max grouped concordance = {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% ({op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_n']:,}/3,214; {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['discordant_n']} discordances); at ≥97.5% acc = {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}% ({op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['conc_n']:,}; {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['discordant_n']} discordances); min VUS→P/LP at ≥2,253 concordant & ≥98.73% acc = {op['Binary_LogReg']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_n']} ({op['Binary_LogReg']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_pct']:.2f}%).",
-        f"- 3-Class Multinomial LogReg ({op['Multinomial_3Class']['n_unique_tp']}×{op['Multinomial_3Class']['n_unique_tb']} unique cutpoints): at VUS→P/LP ≤ 144 & ≥98.73% acc, max grouped concordance = {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% ({op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_n']:,}/3,214; {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['discordant_n']} discordances); at ≥97.5% acc = {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}% ({op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_n']:,}; {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_975']['discordant_n']} discordances); ≥2,253 concordant at ≥98.73% acc is infeasible (0 cutpoint pairs; min VUS→P/LP at ≥97.5% acc = {op['Multinomial_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_n']} [{op['Multinomial_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_pct']:.2f}%]).",
-        f"- 3-Class Proportional-Odds Ordinal LogReg ({op['Ordinal_3Class']['n_unique_tp']}×{op['Ordinal_3Class']['n_unique_tb']} unique cutpoints): at VUS→P/LP ≤ 144 & ≥98.73% acc, max grouped concordance = {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% ({op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_n']:,}/3,214; {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['discordant_n']} discordances); at ≥97.5% acc = {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}% ({op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_n']:,}; {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['discordant_n']} discordances); min VUS→P/LP at ≥2,253 concordant & ≥98.73% acc = {op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_n']} ({op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_pct']:.2f}%), or {op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_n']} ({op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_pct']:.2f}%) at ≥97.5% acc ({op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['discordant_n']} discordances).",
-        f"- Reference ACMG-28 operating point: grouped definitive concordance 70.10% (2,253/3,214), called accuracy 98.73% (2,253/2,282; 29 discordances), VUS→P/LP 144/1,636 (8.80%).",
+        "**Infeasible Exhaustive Held-Out Oracle Pareto Ceilings (Exact Integer Constraints Over All Unique Cutpoints + 1.01 Abstention Sentinel; P_PLP ≥ t_p Prioritized on Ties):**",
+        f"- Binary 7-Feature LogReg (unified L2 = 0.002, n = 2,797 definitive dev + 5-fold OOF Platt; {op['Binary_LogReg']['n_unique_tp']:,}×{op['Binary_LogReg']['n_unique_tb']:,} unique cutpoints): at VUS→P/LP ≤ 144 and called acc ≥ 2,253/2,282 (98.73%), max grouped concordance = {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% ({op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_n']:,}/3,214; {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['discordant_n']} discordances); at ≥97.5% acc = {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}% ({op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['conc_n']:,}; {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['discordant_n']} discordances); min VUS→P/LP at ≥2,253 concordant & ≥98.73% acc = {op['Binary_LogReg']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_n']} ({op['Binary_LogReg']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_pct']:.2f}%).",
+        f"- 3-Class Multinomial LogReg (L2 = 0.005, n = 3,817 dev incl. 1,020 VUS; {op['Multinomial_3Class']['n_unique_tp']:,}×{op['Multinomial_3Class']['n_unique_tb']:,} unique cutpoints): at VUS→P/LP ≤ 144 & ≥98.73% acc, max grouped concordance = {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% ({op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_n']:,}/3,214; {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['discordant_n']} discordances); at ≥97.5% acc = {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}% ({op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_n']:,}; {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_975']['discordant_n']} discordances); ≥2,253 concordant at ≥98.73% acc is infeasible (0 cutpoint pairs; min VUS→P/LP at ≥97.5% acc = {op['Multinomial_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_n']} [{op['Multinomial_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_pct']:.2f}%]).",
+        f"- 3-Class Proportional-Odds Ordinal LogReg (L2 = 0.005, n = 3,817 dev incl. 1,020 VUS; {op['Ordinal_3Class']['n_unique_tp']:,}×{op['Ordinal_3Class']['n_unique_tb']:,} unique cutpoints): at VUS→P/LP ≤ 144 & ≥98.73% acc, max grouped concordance = {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% ({op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_n']:,}/3,214; {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['discordant_n']} discordances); at ≥97.5% acc = {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}% ({op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_n']:,}; {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['discordant_n']} discordances); min VUS→P/LP at ≥2,253 concordant & ≥98.73% acc = {op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_n']} ({op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_acmg']['vus_plp_pct']:.2f}%), or {op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_n']} ({op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['vus_plp_pct']:.2f}%) at ≥97.5% acc ({op['Ordinal_3Class']['min_vus_at_conc_ge_2253_acc_ge_975']['discordant_n']} discordances).",
+        "- Reference ACMG-28 operating point: grouped definitive concordance 70.10% (2,253/3,214), called accuracy 98.73% (2,253/2,282; 29 discordances), VUS→P/LP 144/1,636 (8.80%).",
         "",
         "---",
         "",
-        "## Supplementary Note S1. Reproducibility Commands",
+        "## Supplementary Note S1. End-to-End Reproducibility Commands and Licensing",
         "",
-        "All tables, figures, and JSON metrics in this manuscript reproduce deterministically from public local inputs via:",
+        "All JSON metrics, tables, figures, manuscript verification gates, and SHA-256 manifests reproduce end-to-end from local public inputs (with zero disconnected post-processing steps) via:",
         "",
-        "    python3 scripts/run_p4_journal_benchmark.py",
-        "    python3 scripts/run_p4_v32_p0_controls.py",
-        "    python3 scripts/generate_p4_v3_figures.py",
-        "    python3 scripts/build_p4_v3_package.py",
+        "    export GALENOS_ROOT=/path/to/GALENOS",
+        "    python3 run_p4_journal_benchmark.py --galenos-root \"$GALENOS_ROOT\"",
+        "    python3 run_p4_v32_p0_controls.py --galenos-root \"$GALENOS_ROOT\"",
+        "    python3 generate_p4_v3_figures.py --galenos-root \"$GALENOS_ROOT\"",
+        "    python3 build_p4_v3_package.py --galenos-root \"$GALENOS_ROOT\"",
+        "",
+        "Code scripts are licensed under the MIT License; aggregate benchmark JSON outputs and documentation are licensed under CC BY 4.0.",
         "",
     ])
     return "\n".join(lines)
 
 
-def build_cover_letter_md() -> str:
-    return """# Cover Letter — Journal of Medical Genetics
+def build_cover_letter_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
+    nest = data["exact_set_nesting_2022_vs_2026"]
+    da = data["deduplication_audit"]
+    t22 = data["hpo_test_2024_2025_v2022_ncbi"]
+    p37 = p0_data["paired37_did_with_ci"]["M1_GALENOS_v3_Hybrid_BMA"]
+    bi = p0_data["back_ingestion_forensics"]
+    cov24_22 = bi["direct_exact_term_coverage"]["post2024_24g_hpo2022"]["exact_100pct_rate_pct"]
+    cov24_26 = bi["direct_exact_term_coverage"]["post2024_24g_hpo2026"]["exact_100pct_rate_pct"]
+    op = p0_data["clingen_3class_vus_aware_comparators"]["oracle_pareto_bounds_exact_integer"]
+
+    return f"""# Accompanying Submission & Methodological Technical Report Note (v3.5)
 
 **Date:** December 21, 2026
-**To:** Editorial Office, *Journal of Medical Genetics*
 **From:** Byung Chul Lee, Independent Researcher, RISCON Labs, Busan, Republic of Korea (ORCID: 0009-0009-6157-1839; alex@risconlabs.com)
-**Manuscript Title:** Decomposing Within-Gene Ontology Annotation Convergence in Rare-Disease Phenotype Prioritization and Grouped Variant-Classification Trade-Offs Across 40 ClinGen Genes
+**Manuscript Title:** Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes
+**Document Type:** Methodological Preprint / Technical Report (v3.5)
 
-Dear Editor,
+Dear Editors and Readers,
 
-Please consider our substantially revised Original Research Article, *"Decomposing Within-Gene Ontology Annotation Convergence in Rare-Disease Phenotype Prioritization and Grouped Variant-Classification Trade-Offs Across 40 ClinGen Genes,"* for publication in *Journal of Medical Genetics* under the traditional subscription publication track (no Open Access fee waiver requested).
+We present v3.5 of our methodological preprint and technical report, *"Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes."*
 
-Clinical rare-disease genomics benchmarks face two widespread evaluation biases: (1) scoring patient phenopackets against contemporary Human Phenotype Ontology (HPO) releases exhibits severe within-gene annotation convergence—even within already-indexed genes—and obscures gene-cohort skew, and (2) definitive-only variant metrics (binary AUROC and two-class concordance) conceal a steep grouped-concordance-versus-VUS-restraint Pareto trade-off and exon-level PVS1 misclassifications.
+This deterministic investigation examines two separate public rare-disease reference benchmarks—GA4GH Phenopacket Store v0.1.27 (10,377 JSON cases) and a 40-gene ClinGen Variant Curation Expert Panel (VCEP) dataset (8,667 GRCh38 variants)—to evaluate how reference-resource construction and evaluation endpoint choice reshape apparent algorithmic performance:
 
-Our deterministic study on open public biomedical corpora (10,377 GA4GH Phenopacket Store cases and 8,667 ClinGen VCEP variants across 40 gene-disjoint genes) provides four core contributions:
+1. **Order-Independent Temporal Deduplication and Common-Gene Net Cross-Release Effect Across 13 Re-Implemented Rankers:** Partitioning eligible phenopackets into four disjoint publication windows (pre-cutoff reference ≤ 2022-12-20; development 2022-12-21 to 2023-12-31; primary evaluation 2024-01-01 to 2025-12-31; post-2025 holdout > 2025-12-31) with canonical sorting and full prior-window signature filtering yielded n = {nest['exact_matched_n']:,} matched evaluation cases across 173 genes (zero cross-period signature overlap). Restricting strictly to the 61 Mendelian genes indexed in both HPO v2022-12-15 and HPO v2026-09-01 (n = {t22['n_indexed_cases']}) yielded a +53.31 to +65.07 percentage-point common-gene net cross-release effect in gene-macro Top-5 recall across all eight re-implemented semantic rankers. Vocabulary-fixed queries preserved 99.2% of Hybrid BMA's gain, paired pre-2022-12-21 difference-in-differences across 37 shared genes detected no difference between eras ({p37['paired37_did_gm_pp']:+.2f} pp, 95% CI {p37['paired37_did_gm_ci95'][0]:+.2f} to {p37['paired37_did_gm_ci95'][1]:+.2f}; n = {p0_data['pre2023_common61_n_cases']:,} pre-cutoff vs n = {p0_data['post2024_paired37_n_cases']} evaluation cases), and 100% exact-term coverage rose from {cov24_22:.2f}% to {cov24_26:.2f}% across the 24 common genes without eligible pre-2022-12-21 cases (with 1.96× direct annotation growth vs 1.17× across 4,737 background HPO genes). Across all {nest['exact_matched_n']:,} matched cases, total cross-release gain decomposed into +15.14 to +20.60 pp common-gene net cross-release effect and +45.64 to +56.50 pp absent-gene index expansion ({da['absent_in_2022_n_genes']} absent genes in 2022; {da['entered_v2026_n_genes']} entering v2026-09-01).
+2. **Separating Binary and Three-Class VUS-Aware Statistical Comparators on Complete 3×5 ClinGen Matrices:** Across 20 held-out ClinGen genes (n = 4,850, including 1,636 reference VUS), we distinguished binary Platt-calibrated 7-feature logistic regression (L2 = 0.002, trained on the 2,797 definitive development variants) from three-class VUS-aware multinomial and proportional-odds ordinal 7-feature regressions (L2 = 0.005, trained on all 3,817 development variants including all 1,020 development reference VUS). Although binary and three-class argmax models reached 0.9759–0.9813 definitive AUROC (vs 0.9838 for ACMG-28), they classified 40.77%–62.53% of held-out reference VUS as P/LP (vs 8.80%, 144/1,636 for ACMG-28). Enforcing ≤10% development-OOF VUS-to-P/LP calls lowered grouped definitive concordance to 40.60% (multinomial, ≥98.5% OOF accuracy floor) and 49.13% (ordinal, ≥98.0% OOF accuracy floor) versus 70.10% (2,253/3,214) for ACMG-28; exhaustive post-hoc search across all 3,018 × 3,018 unique held-out cutpoints at ≤144 VUS→P/LP calls and ≥98.73% called accuracy capped grouped concordance at {op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% (binary), {op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% (multinomial), and {op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}% (ordinal).
+3. **Bounded Local Feature Ablations and Exploratory Reference-Label DCA:** Removing local non-panel ClinVar codon lookups (PS1/PM5/PM1) left definitive AUROC unchanged (0.9849 vs 0.9838) while cutting reference-VUS P/LP calls by 31.9% (without removing shared ACMG/AMP framework, allele-frequency, or in-silico lineage), whereas removing in-silico predictors lowered AUROC by −0.0531 to 0.9308. Exploratory reference-label decision-curve analysis is scoped explicitly to the 3,214 definitive held-out variants (1,636 reference VUS excluded).
+4. **Complete 3×5 Matrix and 37-Gene PVS1 Reference-Discordance Audit:** Across all 1,763 PVS1 activations in 37 LoF-eligible genes (8,150 variants; 93.87% ClinGen reference P/LP proportion among activations), 101 occurred on reference VUS and 7 on reference B/LB variants (4 called Likely Pathogenic: 2 held-out, 2 development)—activations discordant with ClinGen reference classifications, consistent with potential NMD escape or alternative transcript usage pending variant-specific transcript adjudication.
 
-1. **Within-Gene Ontology Annotation Convergence Across 13 Rankers:** Restricting strictly to the 61 Mendelian genes already indexed in both HPO v2022-12-15 and HPO v2026-09-01 (n = 701), every re-implemented semantic paradigm—Phenomizer, symmetric Resnik and Lin BMA, Phrank, LIRICAL-style likelihood ratios, and hybrid disease–gene BMA—gained +53.03 to +65.04 percentage points in gene-macro Top-5 recall under HPO v2026-09-01. Vocabulary-fixed controls (99.2% persistence under 2022-only HPO query terms), paired pre-2023 difference-in-differences across 37 common genes (+2.38 pp, 95% CI −9.27 to +14.14; no detectable difference), and 40-fold exact-term coverage increases (2.18% to 87.38% on 24 post-2022-phenopacketed common genes, with 1.96× annotation growth vs 1.17× across 4,737 background HPO genes) quantify pervasive cross-release annotation convergence across both historical and recent publications. We also report additive matched-cohort decomposition (+16.49 to +20.70 pp common-gene release effect vs +43.97 to +54.49 pp index expansion), the tenfold LMNA cohort-skew artifact (16.41% case-weighted vs 1.64% gene-macro), and a −12.65 pp penalty from uncalibrated excluded HPO terms.
-2. **Binary and Three-Class VUS-Aware Statistical Comparators Reveal a Pareto Trade-Off:** On 20 held-out ClinGen genes (n = 4,850, including 1,636 reference VUS), binary Platt-calibrated and three-class argmax (multinomial and ordinal) 7-feature logistic regressions trained on all 3,817 development variants including all 1,020 development VUS achieved comparable definitive AUROC to ACMG-28 (0.9759–0.9813 vs 0.9838) yet called 40.77%–62.53% of held-out reference VUS P/LP versus 8.80% (144/1,636) for ACMG-28. Constraining three-class models via development OOF to ≤10% VUS calls lowered grouped definitive concordance to 40.60% (multinomial) and 49.13% (ordinal) versus 70.10% (2,253/3,214) for ACMG-28; an exhaustive search over all unique held-out probability cutpoints under exact integer constraints matching ACMG-28 (≤144 VUS calls, ≥98.73% called accuracy) capped grouped concordance at 51.40% (binary), 48.85% (multinomial), and 56.57% (ordinal).
-3. **Mechanistic Circularity Ablations and Sensitivity Checks:** Removing ClinVar codon lookups (PS1/PM5/PM1) left AUROC unchanged (0.9849 vs 0.9838) while cutting VUS over-calling by 31.9%, whereas removing in-silico predictors (REVEL/SpliceAI/CADD) dropped AUROC by −0.0531 to 0.9308 and strict concordance to 37.34%. Exact Tavtigian Benign ≤ −7 and tie-breaker sensitivity checks confirmed robustness.
-4. **Complete 3×5 Tier Matrix and 37-Gene PVS1 Forensic Audit:** Auditing all 1,763 PVS1 activations across 37 LoF-eligible genes (8,150 variants; PPV 93.87%) identified 101 VUS and 7 benign/likely benign triggers (4 miscalled Likely Pathogenic: 2 held-out, 2 development), underscoring the need for transcript-aware exon-level PVS1 decision trees and VCEP gene caps.
-
-This manuscript complies with *Journal of Medical Genetics* Original Research limits (Structured Abstract ≤ 250 words; main text within 4,000 words; 6 total display items comprising 3 figures and 3 tables; 26 verified references; Supplementary Appendix S1; TRIPOD+AI checklist). The study uses exclusively public, de-identified reference corpora, is original and not under consideration elsewhere, and all scripts and benchmark archives are released under the MIT License at https://github.com/RISCON-Labs/galenos-public.
-
-Thank you for your consideration.
+The package maintains concise reporting bounds (Structured Abstract ≤ 250 words; main text ≤ 4,000 words; 6 display items; 27 references including PhEval [2025]; Supplementary Appendix S1 with input SHA-256 digests; complete TRIPOD+AI checklist including Items 18c, 18d, and 19). All analysis scripts are released under the MIT License, and aggregate benchmark JSON archives and documentation are released under the CC BY 4.0 License at https://github.com/RISCON-Labs/galenos-public.
 
 Sincerely,
 
@@ -428,7 +471,21 @@ def inline_md_to_html(text: str) -> str:
     return esc
 
 
+def find_chrome_binary() -> Path | None:
+    env_bin = os.environ.get("CHROME_BIN")
+    if env_bin and Path(env_bin).exists():
+        return Path(env_bin)
+    for cand in CHROME_CANDIDATES:
+        if cand.exists():
+            return cand
+    return None
+
+
 def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str) -> None:
+    chrome_bin = find_chrome_binary()
+    if chrome_bin is None:
+        raise RuntimeError("Headless Chrome/Chromium binary not found; set CHROME_BIN to render PDFs.")
+
     parts: list[str] = []
     lines = md_text.splitlines()
     i = 0
@@ -466,9 +523,9 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
             m = re.match(r"^!\[(.*?)\]\((.*?)\)$", s)
             if m:
                 cap, rel = m.group(1), m.group(2)
-                fp = (fig_base_dir / rel).resolve()
+                fp_uri = (fig_base_dir / rel).resolve().as_uri()
                 parts.append(
-                    f'<figure><img src="file://{fp}" alt="figure"/><figcaption>{inline_md_to_html(cap)}</figcaption></figure>'
+                    f'<figure><img src="{fp_uri}" alt="figure"/><figcaption>{inline_md_to_html(cap)}</figcaption></figure>'
                 )
             i += 1
         elif s.startswith("|") and i + 1 < len(lines) and lines[i + 1].strip().startswith("|"):
@@ -525,7 +582,7 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
   ul {{ margin: 4px 0 8px 18px; padding: 0; }}
   li {{ margin-bottom: 4px; }}
   hr {{ border: none; border-top: 1px solid #e2e8f0; margin: 10px 0; }}
-  table {{ width: 100%; border-collapse: collapse; margin: 9px 0 6px 0; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 7.7pt; line-height: 1.3; page-break-inside: avoid; }}
+  table {{ width: 100%; border-collapse: collapse; margin: 9px 0 6px 0; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 7.4pt; line-height: 1.28; page-break-inside: avoid; word-break: break-word; }}
   th, td {{ border: 1px solid #cbd5e1; padding: 4px 5px; text-align: left; vertical-align: top; }}
   th {{ background: #eef4fa; color: #0f2942; font-weight: 700; }}
   tr:nth-child(even) td {{ background: #f8fafc; }}
@@ -543,15 +600,16 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
     tmp_html = out_pdf.with_suffix(".tmp.html")
     tmp_html.write_text(html_doc, encoding="utf-8")
     try:
+        # Use .as_uri() so spaces in paths (e.g. '/Volumes/RISCON Labs/...') are percent-encoded as %20!
         subprocess.run(
             [
-                str(CHROME_BIN),
+                str(chrome_bin),
                 "--headless=new",
                 "--disable-gpu",
                 "--no-sandbox",
                 f"--print-to-pdf={out_pdf}",
                 "--no-pdf-header-footer",
-                f"file://{tmp_html.resolve()}",
+                tmp_html.resolve().as_uri(),
             ],
             check=True,
             capture_output=True,
@@ -560,48 +618,82 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
         tmp_html.unlink(missing_ok=True)
 
 
+def export_lzw_tiffs(fig_out_dir: Path) -> list[Path]:
+    """Export 300-DPI LZW-compressed TIFF figures alongside PNGs when macOS `sips` is available."""
+    sips_bin = shutil.which("sips")
+    if not sips_bin:
+        return []
+    mapping = [
+        ("fig1_temporal_ontology_leakage_benchmark.png", "Figure_1.tif"),
+        ("fig2_clingen_comparators_and_ablations.png", "Figure_2.tif"),
+        ("fig3_complete_3x5_vus_and_pvs1_forensics.png", "Figure_3.tif"),
+    ]
+    exported: list[Path] = []
+    for src_name, tif_name in mapping:
+        src_p = fig_out_dir / src_name
+        dst_p = fig_out_dir / tif_name
+        if src_p.exists():
+            subprocess.run(
+                [sips_bin, "-s", "format", "tiff", "-s", "formatOptions", "lzw", str(src_p), "--out", str(dst_p)],
+                check=True,
+                capture_output=True,
+            )
+            exported.append(dst_p)
+    return exported
+
+
 def build_tripod_checklist_v3() -> str:
     rows = [
         ("checklist", "item_ref", "topic", "manuscript_section", "verdict", "evidence_file", "note"),
-        ("TRIPOD+AI", "Item 1", "Title: study design, population, and outcome", "Title", "MET", "manuscript_jmg_v3.md", "Identifies within-gene HPO annotation convergence decomposition and 40-gene ClinGen grouped variant-classification trade-offs"),
-        ("TRIPOD+AI", "Item 2", "Structured abstract <=250 words", "Abstract", "MET", "manuscript_jmg_v3.md", "Structured Background/Methods/Results/Conclusion <=250 words with exact 61-gene, paired-37 DiD, and 3-class VUS counts"),
-        ("TRIPOD+AI", "Item 3a-b", "Healthcare context, intended purpose, users", "1. Introduction / 2.1", "MET", "manuscript_jmg_v3.md", "Cites Exomiser/Phrank/LIRICAL/HPO/GA4GH/ACMG/Tavtigian/ClinGen/TRIPOD+AI; scoped strictly to public computational benchmarking"),
+        ("TRIPOD+AI", "Item 1", "Title: study design, population, and outcome", "Title", "MET", "manuscript_jmg_v3.md", "Identifies common-gene HPO cross-release effect decomposition and 40-gene ClinGen reference-VUS classification trade-offs across two public benchmarks"),
+        ("TRIPOD+AI", "Item 2", "Structured abstract <=250 words", "Abstract", "MET", "manuscript_jmg_v3.md", "Structured Background/Methods/Results/Conclusion <=250 words with order-independent deduplicated counts (n=1,777, 61 common n=633, 112 absent / 108 entering v2026) and 3-class ClinGen results"),
+        ("TRIPOD+AI", "Item 3a-b", "Healthcare context, intended purpose, users", "1. Introduction / 2.1", "MET", "manuscript_jmg_v3.md", "Cites PhEval (2025), Exomiser, Phrank, LIRICAL, HPO, GA4GH, ACMG/AMP, Tavtigian, ClinGen, and TRIPOD+AI; scoped strictly to two independent public reference benchmarks"),
         ("TRIPOD+AI", "Item 3c", "Sociodemographic health inequalities", "4.2 / 4.3", "PARTIAL", "manuscript_jmg_v3.md", "Discloses absence of non-European allele-frequency stress audit (KRGDB deferred)"),
-        ("TRIPOD+AI", "Item 4", "Study objectives", "1. Introduction", "MET", "manuscript_jmg_v3.md", "Defines two-axis deterministic audit: within-index ontology back-ingestion and 3x5 ClinGen comparator/PVS1 forensics"),
-        ("TRIPOD+AI", "Item 5a-b", "Data sources and dates", "2.1 / Table S1", "MET", "p4_journal_benchmark_v3.json", "GA4GH Phenopacket Store v0.1.27 (10,377 JSONs), HPO v2022-12-15 & v2026-09-01, HGNC 2022-10-01, ClinGen 40-gene panel (8,667 variants)"),
-        ("TRIPOD+AI", "Item 6a-c", "Eligibility and setting", "2.1 / 4.2", "MET", "p4_journal_benchmark_v3.json", "Single-PMID solved HPO-resolvable cases (exact matched n=1,874; 61 common genes n=701; pre-2023 n=1,600) and 20-dev/20-held-out ClinGen split"),
-        ("TRIPOD+AI", "Item 7", "Data preparation and quality checks", "2.1", "MET", "p4_journal_benchmark_v3.json", "Unified 9-col/6-col HPO parser, NCBI Gene ID normalization rescuing 10 MT-TV/TRNV cases, exact cross-release set nesting"),
-        ("TRIPOD+AI", "Item 8a-c", "Outcome definition and incorporation bias", "2.1 / 2.3 / 4.2", "MET", "p4_journal_benchmark_v3.json", "Causal gene rank and ClinGen 3-class reference assertions; 8,667 evaluated keys excluded from codon catalogs; incorporation bias quantified via ablations"),
-        ("TRIPOD+AI", "Item 9a-c", "Predictors and definitions", "2.2 / 2.3", "MET", "manuscript_jmg_v3.md", "13 deterministic rankers, 28 ACMG criteria, and 7 public genomic features for binary/3-class comparators fully specified"),
-        ("TRIPOD+AI", "Item 10", "Sample size justification", "2.1 / 4.2", "PARTIAL", "manuscript_jmg_v3.md", "Exhaustive public reference corpora used without prospective power calculation"),
-        ("TRIPOD+AI", "Item 11", "Missing data handling", "2.1 / 2.3", "MET", "p4_journal_benchmark_v3.json", "Documented 1,874 vs 1,875 HPO term-resolution nesting, vocabulary-fixed filter (38/701 cases), and missing-REVEL indicator"),
-        ("TRIPOD+AI", "Item 12a-c", "Analytical methods and partitioning", "2.1 / 2.2 / 2.3", "MET", "p4_v32_p0_controls.json", "Zero-overlap 20-dev/20-held-out ClinGen split, 5-fold gene-grouped OOF Platt & VUS-safe tuning, 2023-only dev HPO selection, iterative audit status disclosed"),
-        ("TRIPOD+AI", "Item 12d-e", "Cluster heterogeneity, CIs, calibration, DCA", "2.2 / 2.3 / 3.1-3.2", "MET", "p4_journal_benchmark_v3.json", "2,000-rep gene-cluster bootstrap CIs (HPO), 1,000-rep gene-cluster paired CIs (ClinGen & paired-37 DiD), Brier, logistic slope, O:E, and DCA"),
+        ("TRIPOD+AI", "Item 4", "Study objectives", "1. Introduction", "MET", "manuscript_jmg_v3.md", "Defines two-benchmark methodological study: common-gene net cross-release HPO decomposition and 3x5 ClinGen comparator/PVS1 reference-discordance audit"),
+        ("TRIPOD+AI", "Item 5a-b", "Data sources, dates, and cryptographic input digests", "2.1 / Table S1", "MET", "p4_journal_benchmark_v3.json", "GA4GH Phenopacket Store v0.1.27 (10,377 JSONs), HPO v2022-12-15 & v2026-09-01, HGNC 2022-10-01, ClinGen 40-gene panel (8,667 variants), with exact SHA-256 digests in Table S1"),
+        ("TRIPOD+AI", "Item 6a-c", "Eligibility, disjoint date windows, and order-independent deduplication", "2.1 / Table S1", "MET", "p4_journal_benchmark_v3.json", "Disjoint windows (<=2022-12-20 n=6,744; 2022-12-21..2023-12-31 n=1,003; 2024-01-01..2025-12-31 matched n=1,777, common61 n=633; >2025-12-31 n=66; 0 cross-period overlaps) and 20-dev/20-held-out ClinGen split"),
+        ("TRIPOD+AI", "Item 7", "Data preparation and quality checks", "2.1", "MET", "p4_journal_benchmark_v3.json", "Unified 9-col/6-col HPO parser, NCBI Gene ID normalization rescuing 6 deduplicated MT-TV/TRNV cases, strict cross-release set nesting (1,777 vs 1,778)"),
+        ("TRIPOD+AI", "Item 8a-c", "Outcome definition and incorporation bias", "2.1 / 2.3 / 4.2", "MET", "p4_journal_benchmark_v3.json", "Causal gene rank and ClinGen 3-class reference assertions; 8,667 evaluated keys excluded from codon catalogs; local codon ablation bounded vs shared ACMG/AF/in-silico lineage"),
+        ("TRIPOD+AI", "Item 9a-c", "Predictors and re-implementation specifications", "2.2 / 2.3", "MET", "manuscript_jmg_v3.md", "13 closed-form Python rankers (documenting LIRICAL max-ancestor LR & 0.50 default frequency and Phenomizer raw Resnik), 28 ACMG criteria, and 7 variant covariates fully specified"),
+        ("TRIPOD+AI", "Item 10", "Sample size justification", "2.1 / 4.2", "PARTIAL", "manuscript_jmg_v3.md", "Exhaustive eligible public reference corpora analyzed without prospective power calculation"),
+        ("TRIPOD+AI", "Item 11", "Missing data handling", "2.1 / 2.2 / 2.3", "MET", "p4_journal_benchmark_v3.json", "Documented 1,777 vs 1,778 HPO term-resolution nesting, vocabulary-fixed filter (38/633 cases), 0.50 unannotated HPO frequency default, and missing-REVEL indicator"),
+        ("TRIPOD+AI", "Item 12a-c", "Analytical methods, standardization scope, and OOF tuning", "2.2 / 2.3", "MET", "p4_v32_p0_controls.json", "20-dev/20-held-out ClinGen split; binary Platt (n=2,797 def dev, L2=0.002) vs 3-class (n=3,817 dev, L2=0.005); OOF safe accuracy floors (>=98.5% multinomial, >=98.0% ordinal); iterative held-out status disclosed"),
+        ("TRIPOD+AI", "Item 12d-e", "Cluster heterogeneity, 2,000-rep CIs, calibration, and exploratory DCA", "2.2 / 2.3 / 3.1-3.2", "MET", "p4_journal_benchmark_v3.json", "Uniform 2,000-replicate gene-cluster bootstrap 95% CIs (seed 20261221) across HPO, paired-37 DiD, and all ClinGen models; Brier, O:E, slope, and exploratory definitive-only DCA (n=3,214; 1,636 VUS excluded)"),
         ("TRIPOD+AI", "Item 13-14", "Class imbalance and fairness", "2.3 / 4.2", "PARTIAL", "manuscript_jmg_v3.md", "Full 3-class prevalence and per-gene breakdowns reported; ancestry AF subgroup stress test deferred"),
-        ("TRIPOD+AI", "Item 15-16", "Model outputs, thresholds, and dev vs eval comparison", "2.3 / 3.2 / Table S2 & S8", "MET", "p4_v32_p0_controls.json", "Tavtigian points (B<=-6 and exact <=-7 sensitivity), binary Platt cutoffs, 3-class argmax/OOF-safe/oracle Pareto thresholds"),
-        ("TRIPOD+AI", "Item 17-18", "Ethics, funding, COI, data & code availability", "5. Declarations", "MET", "manuscript_jmg_v3.md", "Public de-identified data (no IRB required), zero external funding, MIT code at github.com/RISCON-Labs/galenos-public, ICMJE AI disclosure"),
-        ("TRIPOD+AI", "Item 20-23", "Participant flow, model performance, failure analysis", "3.1-3.3 / Tables 1-3 & S1-S8", "MET", "p4_v32_p0_controls.json", "Complete matched counts, 3x5 matrix including 1,636 ref VUS, 37-gene PVS1 audit (1,763 fires, 7 B/LB), and convergence forensics"),
-        ("TRIPOD+AI", "Item 25-27", "Limitations, cautious interpretation, clinical informatics implications", "4.1-4.3", "MET", "manuscript_jmg_v3.md", "Eight explicit limitations (re-implementations, missing HPO citation provenance, iterative held-out status, incorporation bias, SNV/indel scope, non-linear ML deferred)"),
-        ("GA4GH_CLINGEN", "GA4GH-1", "Time-locked ontology and cross-release convergence audit", "3.1 / Table 1 & S7", "MET", "p4_v32_p0_controls.json", "61-gene within-index gain (+53.0 to +65.0 pp), vocab-fixed (99.2%), paired-37 DiD (+2.38 pp), 40-fold exact-term jump (2.18%->87.38%)"),
-        ("GA4GH_CLINGEN", "GA4GH-2", "40-gene PVS1 mechanism and exon-level specificity audit", "3.3 / Table S6", "MET", "p4_journal_benchmark_v3.json", "0/40 LoF fires in 3 non-LoF genes (+40 ablation); 1,763 PVS1* fires across 37 LoF genes (PPV 93.87%, 101 VUS, 7 B/LB incl. 2 held-out + 2 dev LP)"),
-        ("GA4GH_CLINGEN", "GA4GH-3", "Complete 3x5 matrix with 3-class VUS-aware comparators", "3.2-3.3 / Table 2-3 & S8", "MET", "p4_v32_p0_controls.json", "All 1,636 held-out ref VUS persisted; binary, 3-class multinomial, and 3-class ordinal (argmax, Dev-OOF safe, oracle Pareto) compared vs ACMG-28"),
-        ("GA4GH_CLINGEN", "GA4GH-4", "Multi-paradigm phenotype comparators and negated terms", "3.1 / Table 1 & S4", "MET", "p4_journal_benchmark_v3.json", "13 rankers (re-implemented Phenomizer, Resnik/Lin BMA, Phrank, LIRICAL Pos & Pos+Neg across 132,795 excluded terms, Hybrid BMA, 3 ablations, 2 baselines)"),
+        ("TRIPOD+AI", "Item 15-16", "Output pathways, thresholds, and oracle ceilings", "2.3 / 3.2 / Table 2 & S8", "MET", "p4_v32_p0_controls.json", "Table 2 footnote separates continuous AUROC, probability Brier/DCA, and discrete point/cutoff tier pathways; unified L2=0.002 binary & 3-class 3,018x3,018 exact integer oracle ceilings"),
+        ("TRIPOD+AI", "Item 17", "Ethical approval", "5. Declarations", "MET", "manuscript_jmg_v3.md", "Exclusively open, de-identified public reference corpora with zero hospital records or human-subjects interaction; IRB review not required"),
+        ("TRIPOD+AI", "Item 18a-b", "Funding, competing interests, and AI assistance disclosure", "5. Declarations", "MET", "manuscript_jmg_v3.md", "Zero external funding; RISCON Labs founder disclosure; explicit AI disclosure naming Anthropic Claude, OpenAI GPT, and Google Gemini roles under sole human verification with zero PHI egress"),
+        ("TRIPOD+AI", "Item 18c", "Study protocol access and pre-registration status", "5. Declarations", "MET", "manuscript_jmg_v3.md", "Protocol was not externally pre-registered prior to analysis; versioned benchmark scripts and SHA-256 manifests archived at github.com/RISCON-Labs/galenos-public"),
+        ("TRIPOD+AI", "Item 18d", "Study registration", "5. Declarations", "MET", "manuscript_jmg_v3.md", "Not a clinical trial or prospective human-subjects study; trial registration not applicable (N/A)"),
+        ("TRIPOD+AI", "Item 18e-f", "Data and code availability with asset-specific licenses", "5. Declarations / Note S1", "MET", "manuscript_jmg_v3.md", "Portable scripts (--galenos-root / GALENOS_ROOT) under MIT License; aggregate JSON archives and documentation under CC BY 4.0"),
+        ("TRIPOD+AI", "Item 19", "Patient and public involvement", "5. Declarations", "MET", "manuscript_jmg_v3.md", "No patients or members of the public were involved in this public-corpus dry-lab methodological benchmark study"),
+        ("TRIPOD+AI", "Item 20-23", "Cohort flow, model performance, and discordance analysis", "3.1-3.3 / Tables 1-3 & S1-S8", "MET", "p4_v32_p0_controls.json", "Order-independent period accounting, complete 3x5 matrix incl. 1,636 ref VUS, 37-gene PVS1 audit (1,763 fires, 93.87% ref P/LP share, 101 ref VUS, 7 ref B/LB), and convergence forensics"),
+        ("TRIPOD+AI", "Item 25-27", "Limitations, cautious interpretation, and benchmarking standards", "4.1-4.3", "MET", "manuscript_jmg_v3.md", "Eight explicit limitations (two separate benchmarks, closed-form re-implementations, missing HPO citation provenance, iterative held-out status, shared ACMG lineage, heuristic LoF filter, 7-feature linear scope, ascertainment skew)"),
+        ("GA4GH_CLINGEN", "GA4GH-1", "Order-independent time-locked ontology and cross-release decomposition", "3.1 / Table 1 & S7", "MET", "p4_v32_p0_controls.json", "61-gene common-gene net cross-release effect (+53.31 to +65.07 pp), vocab-fixed (99.2%), paired-37 DiD (+1.89 pp, CI -9.35 to +13.54), 35-fold exact-term jump (2.48%->86.78% on 24 genes without pre-2022-12-21 cases)"),
+        ("GA4GH_CLINGEN", "GA4GH-2", "40-gene PVS1 heuristic mechanism and reference-discordance audit", "3.3 / Table S6", "MET", "p4_journal_benchmark_v3.json", "0/40 LoF fires in 3 heuristic LoF-ineligible genes (+40 ablation); 1,763 PVS1* fires across 37 LoF-eligible genes (93.87% ref P/LP proportion, 101 ref VUS, 7 ref B/LB pending transcript adjudication)"),
+        ("GA4GH_CLINGEN", "GA4GH-3", "Complete 3x5 matrix with binary and 3-class VUS-aware comparators", "3.2-3.3 / Table 2-3 & S8", "MET", "p4_v32_p0_controls.json", "All 1,636 held-out ref VUS persisted; binary (L2=0.002), 3-class multinomial, and 3-class ordinal (argmax, Dev-OOF safe, 3,018x3,018 exact integer oracle) compared vs ACMG-28"),
+        ("GA4GH_CLINGEN", "GA4GH-4", "Multi-paradigm phenotype re-implementations and excluded terms", "3.1 / Table 1 & S4", "MET", "p4_journal_benchmark_v3.json", "13 closed-form rankers evaluated across 132,795 excluded annotations (-12.94 pp under 0.50 default frequency)"),
     ]
-    import csv, io
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerows(rows)
     return buf.getvalue()
 
 
-def audit_manuscript(md_text: str, data: dict[str, Any], p0_data: dict[str, Any]) -> dict[str, Any]:
-    # Extract abstract (standard ScholarOne/Word whitespace word count)
-    m_abs = re.search(r"## Abstract\n+(.*?)\n+---", md_text, re.S)
+def audit_package(
+    ms_text: str,
+    sup_text: str,
+    cl_text: str,
+    data: dict[str, Any],
+    p0_data: dict[str, Any],
+) -> dict[str, Any]:
+    """Exhaustive automated verification of word limits, citations, terminology, input SHA-256 digests,
+    and EVERY headline metric, table cell, and 95% confidence interval across manuscript and supplement."""
+    m_abs = re.search(r"## Abstract\n+(.*?)\n+---", ms_text, re.S)
     abs_txt = m_abs.group(1) if m_abs else ""
     abs_words = len(re.sub(r"\*\*", "", abs_txt).split())
 
-    # Extract main body (Introduction through Discussion, excluding tables and figure captions)
-    m_body = re.search(r"(## 1\. Introduction.*?)\n+## 5\. Declarations", md_text, re.S)
+    m_body = re.search(r"(## 1\. Introduction.*?)\n+## 5\. Declarations", ms_text, re.S)
     body_raw = m_body.group(1) if m_body else ""
     body_clean_lines = [
         ln for ln in body_raw.splitlines()
@@ -612,12 +704,10 @@ def audit_manuscript(md_text: str, data: dict[str, Any], p0_data: dict[str, Any]
     ]
     body_words = len(re.sub(r"\*\*", "", "\n".join(body_clean_lines)).split())
 
-    # References check
-    m_refs = re.search(r"## References\n+(.*)", md_text, re.S)
+    m_refs = re.search(r"## References\n+(.*)", ms_text, re.S)
     ref_lines = [ln for ln in (m_refs.group(1).splitlines() if m_refs else []) if re.match(r"^\d+\.\s+", ln.strip())]
     n_refs = len(ref_lines)
-    # Find all cited numbers in text before References
-    pre_refs = md_text.split("## References")[0]
+    pre_refs = ms_text.split("## References")[0]
     cited_nums: set[int] = set()
     for grp in re.findall(r"\[([0-9,\-–\s]+)\]", pre_refs):
         for tok in grp.split(","):
@@ -633,72 +723,136 @@ def audit_manuscript(md_text: str, data: dict[str, Any], p0_data: dict[str, Any]
     uncited = sorted(expected_refs - cited_nums)
     undefined = sorted(cited_nums - expected_refs)
 
-    backtick_count = md_text.count("`")
-    jargon_hits = {}
-    for j in FORBIDDEN_JARGON:
-        pat = (r"\b" + re.escape(j) + r"\b") if j.isalpha() else re.escape(j)
-        flags = 0 if j == "S-2026" else re.I
-        cnt = len(re.findall(pat, md_text, flags=flags))
-        if cnt > 0:
-            jargon_hits[j] = cnt
-    n_figs = len(re.findall(r"^!\[Figure ", md_text, re.M))
-    n_tables = len(re.findall(r"^\*Table \d+\.", md_text, re.M))
+    backtick_count = ms_text.count("`")
+    combined_docs = {"manuscript": ms_text, "supplement": sup_text, "cover_letter": cl_text}
+    jargon_hits: dict[str, int] = {}
+    for doc_name, dtxt in combined_docs.items():
+        for j in FORBIDDEN_JARGON:
+            pat = (r"\b" + re.escape(j) + r"\b") if j.isalpha() else re.escape(j)
+            flags = 0 if j == "S-2026" else re.I
+            cnt = len(re.findall(pat, dtxt, flags=flags))
+            if cnt > 0:
+                jargon_hits[f"{doc_name}:{j}"] = cnt
 
-    # Cross-check 35 key numerical anchors directly against BOTH JSON outputs
-    s22 = data["hpo_test_2024_2025_v2022_ncbi"]["methods"]
-    s26 = data["hpo_test_2024_2025_v2026_matched1874_ncbi"]["methods"]
+    n_figs = len(re.findall(r"^!\[Figure ", ms_text, re.M))
+    n_tables = len(re.findall(r"^\*Table \d+\.", ms_text, re.M))
+
+    # Build exhaustive verbatim anchor list from canonical JSONs (including EVERY Table 1 & Table 2 row + ALL 95% CIs!)
+    t22 = data["hpo_test_2024_2025_v2022_ncbi"]
+    c61_22 = data["hpo_common61_v2022"]["methods"]
     leak = data["temporal_leakage_inflation_by_method"]
     bm = data["clingen_40gene_audit"]["blind_models"]
+    pdeltas = {r["pair"]: r for r in data["clingen_40gene_audit"]["paired_auroc_deltas"]}
     did_h = p0_data["did_and_vocab_split"]["M1_GALENOS_v3_Hybrid_BMA"]
     p37_h = p0_data["paired37_did_with_ci"]["M1_GALENOS_v3_Hybrid_BMA"]
     bi = p0_data["back_ingestion_forensics"]
     m3 = p0_data["clingen_3class_vus_aware_comparators"]["models"]
     op = p0_data["clingen_3class_vus_aware_comparators"]["oracle_pareto_bounds_exact_integer"]
-    anchors = [
-        f"{s22['M1_GALENOS_v3_Hybrid_BMA']['all_cases']['top5_pct']:.2f}",
-        f"{leak['M1_GALENOS_v3_Hybrid_BMA']['common61_gm_2022_pct']:.2f}",
-        f"{leak['M1_GALENOS_v3_Hybrid_BMA']['common61_gm_2026_pct']:.2f}",
-        f"{leak['M1_GALENOS_v3_Hybrid_BMA']['common61_gm_growth_pp']:.2f}",
-        f"{s26['M1_GALENOS_v3_Hybrid_BMA']['all_cases']['top5_pct']:.2f}",
-        f"{s22['B0_Annotation_Breadth_Prior']['indexed_cases']['top5_pct']:.2f}",
-        f"{s22['B0_Annotation_Breadth_Prior']['indexed_cases']['gene_macro_top5_pct']:.2f}",
-        f"{s26['B6b_LIRICAL_Bayes_PosNeg']['all_cases']['top5_pct']:.2f}",
-        f"{did_h['post24_gm_2026_vocabfixed']:.2f}",
-        f"{did_h['post24_gm_annot_only']:.2f}",
-        f"{p37_h['paired37_did_gm_pp']:.2f}",
-        f"{bi['direct_exact_term_coverage']['pre2023_37g_hpo2022']['exact_100pct_rate_pct']:.2f}",
-        f"{bi['direct_exact_term_coverage']['pre2023_37g_hpo2026']['exact_100pct_rate_pct']:.2f}",
-        f"{bi['direct_exact_term_coverage']['post2024_24g_hpo2022']['exact_100pct_rate_pct']:.2f}",
-        f"{bi['direct_exact_term_coverage']['post2024_24g_hpo2026']['exact_100pct_rate_pct']:.2f}",
-        f"{bi['g24_hybrid_bma_top5']['gm_delta_pp']:.2f}",
-        f"{bm['C3_ACMG28_Full_BayesianPoints']['auroc']:.4f}",
-        f"{bm['C2b_7Feature_LogReg_Platt_TavCutoffs']['auroc']:.4f}",
-        f"{bm['C2b_7Feature_LogReg_Platt_TavCutoffs']['gene_macro_auroc']:.4f}",
-        f"{bm['C3_ACMG28_Full_BayesianPoints']['strict_definitive_concordance_pct']:.2f}",
-        f"{bm['C2b_7Feature_LogReg_Platt_TavCutoffs']['strict_definitive_concordance_pct']:.2f}",
-        f"{bm['C2c_7Feature_LogReg_Platt_DevTunedCutoffs']['strict_definitive_concordance_pct']:.2f}",
-        f"{bm['C3_ACMG28_Full_BayesianPoints']['ref_vus_overcalled_plp_pct']:.2f}",
-        f"{bm['C2b_7Feature_LogReg_Platt_TavCutoffs']['ref_vus_overcalled_plp_pct']:.2f}",
-        f"{bm['C2c_7Feature_LogReg_Platt_DevTunedCutoffs']['ref_vus_overcalled_plp_pct']:.2f}",
-        f"{m3['M3a_Multinomial3Class_Argmax']['strict_definitive_concordance_pct']:.2f}",
-        f"{m3['M3a_Multinomial3Class_Argmax']['ref_vus_overcalled_plp_pct']:.2f}",
-        f"{m3['M3b_Multinomial3Class_SafeTuned']['strict_definitive_concordance_pct']:.2f}",
-        f"{m3['M3d_Ordinal3Class_Argmax']['ref_vus_overcalled_plp_pct']:.2f}",
-        f"{m3['M3e_Ordinal3Class_SafeTuned']['strict_definitive_concordance_pct']:.2f}",
-        f"{op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}",
-        f"{op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}",
-        f"{op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}",
-        f"{op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}",
-        f"{bm['A1_ACMG_NoClinVarCodons']['auroc']:.4f}",
-        f"{bm['A2_ACMG_NoInSilico']['auroc']:.4f}",
+
+    ms_anchors: list[str] = [
+        # Deduplicated cohort sizes
+        f"n = {data['exact_set_nesting_2022_vs_2026']['exact_matched_n']:,}",
+        f"n = {t22['n_indexed_cases']}",
+        f"{data['deduplication_audit']['entered_v2026_n_genes']} entering v2026-09-01",
+        f"n = {p0_data['pre2023_common61_n_cases']:,}",
+        # Mechanistic controls & paired-37 DiD CI
+        f"{did_h['post24_gm_2026_vocabfixed']:.2f}%",
+        f"+{did_h['post24_gm_annot_only']:.2f} pp",
+        f"{p37_h['paired37_did_gm_pp']:+.2f} pp",
+        f"−{abs(p37_h['paired37_did_gm_ci95'][0]):.2f} to +{p37_h['paired37_did_gm_ci95'][1]:.2f}",
+        f"{bi['direct_exact_term_coverage']['pre2023_37g_hpo2022']['exact_100pct_rate_pct']:.2f}%",
+        f"{bi['direct_exact_term_coverage']['pre2023_37g_hpo2026']['exact_100pct_rate_pct']:.2f}%",
+        f"{bi['direct_exact_term_coverage']['post2024_24g_hpo2022']['exact_100pct_rate_pct']:.2f}%",
+        f"{bi['direct_exact_term_coverage']['post2024_24g_hpo2026']['exact_100pct_rate_pct']:.2f}%",
+        f"+{bi['g24_hybrid_bma_top5']['gm_delta_pp']:.2f} pp",
+        # Hybrid BMA v2022 common-gene 95% CI & paired comparator CIs
+        f"{c61_22['M1_GALENOS_v3_Hybrid_BMA']['all_cases']['gene_macro_top5_ci95'][0]:.2f}%–{c61_22['M1_GALENOS_v3_Hybrid_BMA']['all_cases']['gene_macro_top5_ci95'][1]:.2f}%",
+        # Post-2025 explicit positive-only range + Pos+Neg 81.82%
+        "87.88%–90.91%",
+        "81.82%",
+        # Exact integer oracle ceilings (unified L2=0.002 binary + multinomial + ordinal)
+        f"{op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}%",
+        f"{op['Binary_LogReg']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}%",
+        f"{op['Multinomial_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}%",
+        f"{op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_acmg']['conc_pct']:.2f}%",
+        f"{op['Ordinal_3Class']['max_conc_at_vus_le_144_acc_ge_975']['conc_pct']:.2f}%",
+        # Paired ClinGen AUROC delta CIs
+        f"−{abs(pdeltas['C2b_7Feature_LogReg_Platt - C3_ACMG28_Full']['cluster_ci95'][0]):.4f} to +{pdeltas['C2b_7Feature_LogReg_Platt - C3_ACMG28_Full']['cluster_ci95'][1]:.4f}",
+        f"−{abs(pdeltas['A1_NoClinVarCodons - C3_ACMG28_Full']['cluster_ci95'][0]):.4f} to +{pdeltas['A1_NoClinVarCodons - C3_ACMG28_Full']['cluster_ci95'][1]:.4f}",
+        f"−{abs(pdeltas['A2_NoInSilico - C3_ACMG28_Full']['cluster_ci95'][0]):.4f} to −{abs(pdeltas['A2_NoInSilico - C3_ACMG28_Full']['cluster_ci95'][1]):.4f}",
+        f"−{abs(pdeltas['A3_NoCodons_NoInSilico - C3_ACMG28_Full']['cluster_ci95'][0]):.4f} to −{abs(pdeltas['A3_NoCodons_NoInSilico - C3_ACMG28_Full']['cluster_ci95'][1]):.4f}",
+        # DCA anchors
         f"{bm['C3_ACMG28_Full_BayesianPoints']['calibration_and_dca']['dca'][2]['nb_model']:.4f}",
         f"{bm['C2b_7Feature_LogReg_Platt_TavCutoffs']['calibration_and_dca']['dca'][2]['nb_model']:.4f}",
         f"{bm['C3_ACMG28_Full_BayesianPoints']['calibration_and_dca']['dca'][4]['nb_model']:.4f}",
         f"{bm['C2b_7Feature_LogReg_Platt_TavCutoffs']['calibration_and_dca']['dca'][4]['nb_model']:.4f}",
+        # PhEval DOI
+        "10.1186/s12859-025-06105-4",
     ]
-    missing_anchors = [a for a in anchors if a not in md_text]
+
+    # Every single row of Table 1 (all 13 methods)
+    for m_key, lk in leak.items():
+        mrr22 = c61_22[m_key]["all_cases"]["gene_macro_mrr"]
+        ms_anchors.extend([
+            f"{lk['common61_gm_2022_pct']:.2f} → {lk['common61_gm_2026_pct']:.2f}",
+            f"{lk['common61_cw_2022_pct']:.2f} → {lk['common61_cw_2026_pct']:.2f}",
+            f"{mrr22:.4f}",
+            f"{lk['all_top5_2022_pct']:.2f} → {lk['all_top5_2026_matched_pct']:.2f}",
+        ])
+
+    # Every single Table 2 model from p4_journal_benchmark_v3.json (exact AUROC + 95% CI, GM AUROC, Conc + 95% CI, CallAcc, VUS->PLP, VUS->BLB)
+    table2_bench_keys = [
+        "C3_ACMG28_Full_BayesianPoints",
+        "C3_ACMG28_ExactTavtigianBenignLeMinus7",
+        "C3_ACMG28_TavtigianPrior010",
+        "C2b_7Feature_LogReg_Platt_TavCutoffs",
+        "C2c_7Feature_LogReg_Platt_DevTunedCutoffs",
+        "C1_REVEL_Pejaver_Only",
+        "C0_gnomAD_AF_Only",
+        "A1_ACMG_NoClinVarCodons",
+        "A2_ACMG_NoInSilico",
+        "A3_ACMG_NoCodons_NoInSilico",
+        "A4_ACMG_NoGeneMechFilter",
+    ]
+    for mk in table2_bench_keys:
+        r = bm[mk]
+        ms_anchors.extend([
+            f"{r['auroc']:.4f} ({r['auroc_gene_cluster_ci95'][0]:.4f}–{r['auroc_gene_cluster_ci95'][1]:.4f})",
+            f"{r['gene_macro_auroc']:.4f}",
+            f"{r['strict_definitive_concordance_pct']:.2f} ({r['strict_concordance_cluster_ci95'][0]:.2f}–{r['strict_concordance_cluster_ci95'][1]:.2f})",
+            f"{r['definitive_called_accuracy_pct']:.2f}",
+            f"{r['ref_vus_overcalled_plp_n']:,} ({r['ref_vus_overcalled_plp_pct']:.2f}%)",
+            f"{r['ref_vus_called_blb_n']:,} ({r['ref_vus_called_blb_pct']:.2f}%)",
+        ])
+
+    # Every single Table 2 three-class model from p4_v32_p0_controls.json (exact AUROC + 95% CI, GM AUROC, Conc + 95% CI, CallAcc, VUS->PLP, VUS->BLB)
+    for mk in [
+        "M3a_Multinomial3Class_Argmax",
+        "M3b_Multinomial3Class_SafeTuned",
+        "M3d_Ordinal3Class_Argmax",
+        "M3e_Ordinal3Class_SafeTuned",
+    ]:
+        r = m3[mk]
+        ms_anchors.extend([
+            f"{r['auroc_definitive']:.4f} ({r['auroc_ci95'][0]:.4f}–{r['auroc_ci95'][1]:.4f})",
+            f"{r['gene_macro_auroc']:.4f}",
+            f"{r['strict_definitive_concordance_pct']:.2f} ({r['conc_ci95'][0]:.2f}–{r['conc_ci95'][1]:.2f})",
+            f"{r['definitive_called_accuracy_pct']:.2f}",
+            f"{r['ref_vus_overcalled_plp_n']:,} ({r['ref_vus_overcalled_plp_pct']:.2f}%)",
+            f"{r['ref_vus_called_blb_n']:,} ({r['ref_vus_called_blb_pct']:.2f}%)",
+        ])
+
+    missing_ms_anchors = sorted({a for a in ms_anchors if a not in ms_text})
+
+    # Verify all 10 input SHA-256 digests and all 5 three-class CIs appear verbatim in Supplementary Appendix S1
+    sup_anchors = [v["sha256"] for v in data["input_sha256_digests"].values()]
+    for mk, r in m3.items():
+        sup_anchors.append(f"{r['auroc_definitive']:.4f} ({r['auroc_ci95'][0]:.4f}–{r['auroc_ci95'][1]:.4f})")
+        sup_anchors.append(f"{r['strict_definitive_concordance_pct']:.2f} ({r['conc_ci95'][0]:.2f}–{r['conc_ci95'][1]:.2f})")
+    missing_sup_anchors = sorted({a for a in sup_anchors if a not in sup_text})
 
     return {
+        "schema": "galenos-p4-v3.5-audit-report",
         "abstract_words": abs_words,
         "abstract_cap_250_pass": abs_words <= 250,
         "body_words_excl_tables": body_words,
@@ -715,10 +869,12 @@ def audit_manuscript(md_text: str, data: dict[str, Any], p0_data: dict[str, Any]
         "inline_backticks_zero_pass": backtick_count == 0,
         "internal_jargon_hits": jargon_hits,
         "internal_jargon_zero_pass": len(jargon_hits) == 0,
-        "seoul_hits": md_text.count("Seoul"),
-        "busan_hits": md_text.count("Busan"),
-        "json_numerical_anchors_checked": len(anchors),
-        "missing_json_anchors": missing_anchors,
+        "seoul_hits": ms_text.count("Seoul"),
+        "busan_hits": ms_text.count("Busan"),
+        "manuscript_json_anchors_checked": len(set(ms_anchors)),
+        "missing_manuscript_json_anchors": missing_ms_anchors,
+        "supplement_sha256_and_ci_anchors_checked": len(set(sup_anchors)),
+        "missing_supplement_anchors": missing_sup_anchors,
         "all_gates_pass": (
             abs_words <= 250
             and body_words <= 4000
@@ -728,58 +884,71 @@ def audit_manuscript(md_text: str, data: dict[str, Any], p0_data: dict[str, Any]
             and not undefined
             and backtick_count == 0
             and len(jargon_hits) == 0
-            and md_text.count("Seoul") == 0
-            and len(missing_anchors) == 0
+            and ms_text.count("Seoul") == 0
+            and len(missing_ms_anchors) == 0
+            and len(missing_sup_anchors) == 0
         ),
     }
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    fig_out = OUT_DIR / "figures"
+    parser = argparse.ArgumentParser(description="Build and verify GALENOS P4 v3.5 publication package.")
+    parser.add_argument("--galenos-root", type=str, default=None, help="Path to GALENOS root directory (or set GALENOS_ROOT).")
+    args = parser.parse_args()
+
+    galenos_root = Path(args.galenos_root or os.environ.get("GALENOS_ROOT", "/Volumes/RISCON Labs/GALENOS")).expanduser().resolve()
+    src_dir = galenos_root / "rare19_v2" / "journal_upgrade_v3"
+    out_dir = galenos_root / "docs" / "preprint" / "journal-submissions" / "jmg-pack04" / "v3_journal_ready"
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig_out = out_dir / "figures"
     fig_out.mkdir(parents=True, exist_ok=True)
 
-    data = json.loads((SRC_DIR / "p4_journal_benchmark_v3.json").read_text(encoding="utf-8"))
-    p0_data = json.loads((SRC_DIR / "p4_v32_p0_controls.json").read_text(encoding="utf-8"))
-    ms_md = (SRC_DIR / "manuscript_v3_journal.md").read_text(encoding="utf-8")
+    data = json.loads((src_dir / "p4_journal_benchmark_v3.json").read_text(encoding="utf-8"))
+    p0_data = json.loads((src_dir / "p4_v32_p0_controls.json").read_text(encoding="utf-8"))
+    ms_md = (src_dir / "manuscript_v3_journal.md").read_text(encoding="utf-8")
     sup_md = build_supplement_md(data, p0_data)
-    cl_md = build_cover_letter_md()
+    cl_md = build_cover_letter_md(data, p0_data)
     chk_csv = build_tripod_checklist_v3()
 
-    for png in sorted((SRC_DIR / "figures").glob("*.png")):
+    for png in sorted((src_dir / "figures").glob("*.png")):
         shutil.copy2(png, fig_out / png.name)
-    shutil.copy2(SRC_DIR / "p4_journal_benchmark_v3.json", OUT_DIR / "p4_journal_benchmark_v3.json")
-    shutil.copy2(SRC_DIR / "p4_v32_p0_controls.json", OUT_DIR / "p4_v32_p0_controls.json")
+    tiffs = export_lzw_tiffs(fig_out)
 
-    (OUT_DIR / "manuscript_jmg_v3.md").write_text(ms_md, encoding="utf-8")
-    (OUT_DIR / "supplementary_appendix_s1_v3.md").write_text(sup_md, encoding="utf-8")
-    (OUT_DIR / "cover_letter_jmg_v3.md").write_text(cl_md, encoding="utf-8")
-    (OUT_DIR / "checklist_tripod_ai_ga4gh_v3.csv").write_text(chk_csv, encoding="utf-8")
+    shutil.copy2(src_dir / "p4_journal_benchmark_v3.json", out_dir / "p4_journal_benchmark_v3.json")
+    shutil.copy2(src_dir / "p4_v32_p0_controls.json", out_dir / "p4_v32_p0_controls.json")
 
-    # Build DOCX (editable Word for BMJ/JMG/EJHG) and PDF (typeset for medRxiv & merged review)
-    md_to_docx(ms_md, OUT_DIR / "manuscript_jmg_v3.docx", fig_base_dir=OUT_DIR, embed_figs=False)
-    md_to_docx(sup_md, OUT_DIR / "supplementary_appendix_s1_v3.docx")
-    md_to_docx(cl_md, OUT_DIR / "cover_letter_jmg_v3.docx")
+    (out_dir / "manuscript_jmg_v3.md").write_text(ms_md, encoding="utf-8")
+    (out_dir / "supplementary_appendix_s1_v3.md").write_text(sup_md, encoding="utf-8")
+    (out_dir / "cover_letter_jmg_v3.md").write_text(cl_md, encoding="utf-8")
+    (out_dir / "checklist_tripod_ai_ga4gh_v3.csv").write_text(chk_csv, encoding="utf-8")
 
-    md_to_pdf_chrome(ms_md, OUT_DIR / "manuscript_medrxiv_v3.pdf", OUT_DIR, "Decomposing Within-Gene Ontology Annotation Convergence and Grouped Variant Trade-Offs")
-    md_to_pdf_chrome(sup_md, OUT_DIR / "supplementary_appendix_s1_v3.pdf", OUT_DIR, "Supplementary Appendix S1")
+    md_to_docx(ms_md, out_dir / "manuscript_jmg_v3.docx", fig_base_dir=out_dir, embed_figs=False)
+    md_to_docx(sup_md, out_dir / "supplementary_appendix_s1_v3.docx")
+    md_to_docx(cl_md, out_dir / "cover_letter_jmg_v3.docx")
 
-    audit = audit_manuscript(ms_md, data, p0_data)
-    (OUT_DIR / "AUDIT_REPORT_v3.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
+    md_to_pdf_chrome(ms_md, out_dir / "manuscript_medrxiv_v3.pdf", out_dir, "Decomposing Common-Gene Cross-Release Effects and Reference-VUS Trade-Offs")
+    md_to_pdf_chrome(sup_md, out_dir / "supplementary_appendix_s1_v3.pdf", out_dir, "Supplementary Appendix S1")
 
-    # Write MANIFEST.sha256
+    audit = audit_package(ms_md, sup_md, cl_md, data, p0_data)
+    (out_dir / "AUDIT_REPORT_v3.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
+    if not audit["all_gates_pass"]:
+        print("=== AUDIT FAILED ===")
+        print(json.dumps(audit, indent=2))
+        raise SystemExit(1)
+
     manifest_lines = []
-    for p in sorted(OUT_DIR.rglob("*")):
+    for p in sorted(out_dir.rglob("*")):
         if p.is_file() and p.name != "MANIFEST.sha256":
-            rel = p.relative_to(OUT_DIR).as_posix()
+            rel = p.relative_to(out_dir).as_posix()
             h = hashlib.sha256(p.read_bytes()).hexdigest()
             manifest_lines.append(f"{h}  {rel}")
-    (OUT_DIR / "MANIFEST.sha256").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
+    (out_dir / "MANIFEST.sha256").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
 
-    print("=== P4 v3.2 AUDIT REPORT ===")
+    print("=== P4 v3.5 AUDIT REPORT ===")
     print(json.dumps(audit, indent=2))
-    print(f"MANIFEST entries: {len(manifest_lines)}")
-    for p in sorted(OUT_DIR.glob("*.pdf")) + sorted(OUT_DIR.glob("*.docx")):
+    print(f"MANIFEST entries: {len(manifest_lines)} (incl. {len(tiffs)} 300-DPI LZW TIFFs)")
+    for p in sorted(out_dir.glob("*.pdf")) + sorted(out_dir.glob("*.docx")):
         print(f"  {p.name}: {p.stat().st_size:,} bytes")
 
 

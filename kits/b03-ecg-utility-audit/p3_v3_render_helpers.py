@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Shared DOCX, headless-Chrome PDF, and automated numerical-anchor audit helpers for GALENOS Paper 3 v3."""
+"""Shared DOCX, headless-Chrome PDF, and automated numerical-anchor audit helpers for GALENOS Paper 3 v3.3."""
 from __future__ import annotations
 
 import hashlib
 import html
-import json
 import re
 import subprocess
 import tempfile
@@ -25,6 +24,11 @@ FORBIDDEN_JARGON = [
     "humanAuditorSignature", "self-audit", "(Alex)", "Dr. Lee",
     "catastrophic", "chasm", "massive", "dramatic", "orthogonal",
     "proved", "world-best", "revolutionary", "groundbreaking",
+    "burned", "burn", "GALENOS_v42", "ECG_SEALED_B", "ECG_SEALED_A",
+    "SEALED_B", "SEALED_A", "B1_XResNet1D", "DEV_VAL", "DEV_FIT", "DEV_ES",
+    "DEV_TRAIN", "ECG_DEV", "gate CONFIRMED", "MASKED_P7",
+    "D1_AgeSex_Spline", "D2_RawECG_Only", "D3_RawECG_Plus_AgeSex",
+    "tau_epi_90", "zero-shot", "M1", "M2", "M3", "M4", "M5", "P7", "Lock 1.1",
 ]
 
 
@@ -229,7 +233,7 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
   h1 {{ font-family: "Helvetica Neue", Arial, sans-serif; font-size: 15pt; line-height: 1.25; color: #0f2942; margin: 0 0 10px 0; }}
   h2 {{ font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11.6pt; color: #0f2942; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 15px 0 7px 0; page-break-after: avoid; }}
   h3 {{ font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.2pt; color: #1e3a5f; margin: 11px 0 5px 0; page-break-after: avoid; }}
-  p {{ margin: 0 0 7px 0; text-align: justify; }}
+  p {{ margin: 0 0 7px 0; text-align: justify; overflow-wrap: anywhere; }}
   p.caption {{ font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.3pt; color: #334155; text-align: left; margin-top: -3px; margin-bottom: 11px; }}
   ul {{ margin: 4px 0 8px 18px; padding: 0; }}
   li {{ margin-bottom: 4px; }}
@@ -270,7 +274,30 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
         tmp_html.unlink(missing_ok=True)
 
 
-def audit_p3_manuscript(md_text: str, required_anchors: list[str], abstract_cap: int = 300, body_cap: int = 4000, display_cap: int = 6) -> dict[str, Any]:
+def scan_forbidden_jargon(text: str, jargon_list: list[str]) -> dict[str, int]:
+    hits: dict[str, int] = {}
+    for j in jargon_list:
+        pat = (r"\b" if j[0].isalnum() else "") + re.escape(j) + (r"\b" if j[-1].isalnum() else "")
+        cnt = len(re.findall(pat, text, re.I))
+        if cnt > 0:
+            hits[j] = cnt
+    upper_confirmed = len(re.findall(r"\bCONFIRMED\b", text))
+    if upper_confirmed > 0:
+        hits["CONFIRMED"] = upper_confirmed
+    return hits
+
+
+def audit_p3_manuscript(
+    md_text: str,
+    required_anchors: list[str],
+    abstract_cap: int = 300,
+    body_cap: int = 4000,
+    display_cap: int = 6,
+    forbidden_jargon: list[str] | None = None,
+    auxiliary_texts: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    active_jargon = list(dict.fromkeys((forbidden_jargon or []) + FORBIDDEN_JARGON))
+
     m_abs = re.search(r"## Abstract\n+(.*?)\n+---", md_text, re.S)
     abs_txt = m_abs.group(1) if m_abs else ""
     abs_words = len(re.findall(r"\S+", re.sub(r"[*_`]", "", abs_txt)))
@@ -287,6 +314,7 @@ def audit_p3_manuscript(md_text: str, required_anchors: list[str], abstract_cap:
 
     n_figs = len(re.findall(r"^!\[", md_text, re.M))
     n_tbls = len(re.findall(r"^\*Table \d+\.", md_text, re.M))
+    has_highlights = "## Highlights" in md_text
     has_cp = ("## Clinical Perspective" in md_text) and ("### What Is Known" in md_text) and ("### What the Study Adds" in md_text)
 
     m_refs = re.search(r"## References\n+(.*)$", md_text, re.S)
@@ -307,22 +335,28 @@ def audit_p3_manuscript(md_text: str, required_anchors: list[str], abstract_cap:
     uncited = sorted(set(ref_nums) - cited_nums)
     undefined = sorted(cited_nums - set(ref_nums))
     backticks = md_text.count("`")
-    jargon_hits = {}
-    for j in FORBIDDEN_JARGON:
-        pat = (r"\b" if j[0].isalnum() else "") + re.escape(j) + (r"\b" if j[-1].isalnum() else "")
-        cnt = len(re.findall(pat, md_text, re.I))
-        if cnt > 0:
-            jargon_hits[j] = cnt
+    jargon_hits = scan_forbidden_jargon(md_text, active_jargon)
+
+    aux_jargon_hits: dict[str, dict[str, int]] = {}
+    if auxiliary_texts:
+        for doc_name, doc_txt in auxiliary_texts.items():
+            dh = scan_forbidden_jargon(doc_txt, active_jargon)
+            if dh:
+                aux_jargon_hits[doc_name] = dh
+
     seoul_hits = len(re.findall(r"\bSeoul\b", md_text, re.I))
     busan_hits = len(re.findall(r"\bBusan\b", md_text, re.I))
     missing_anchors = [a for a in required_anchors if a not in md_text]
 
     report = {
+        "target_journal": "Journal of Electrocardiology (Traditional Subscription Route, USD 0 APC)",
+        "manuscript_version": "v3.3",
         "abstract_words": abs_words,
         "abstract_cap_pass": abs_words <= abstract_cap,
         "body_words_excl_tables": body_words,
         "body_cap_pass": body_words <= body_cap,
-        "clinical_perspective_box_present": has_cp,
+        "highlights_box_present": has_highlights,
+        "clinical_perspective_box_present": (has_highlights or has_cp),
         "figures": n_figs,
         "tables": n_tbls,
         "display_items_total": n_figs + n_tbls,
@@ -333,8 +367,10 @@ def audit_p3_manuscript(md_text: str, required_anchors: list[str], abstract_cap:
         "undefined_citations": undefined,
         "inline_backticks": backticks,
         "inline_backticks_zero_pass": backticks == 0,
+        "forbidden_jargon_terms_enforced": len(active_jargon) + 1,
         "internal_jargon_hits": jargon_hits,
-        "internal_jargon_zero_pass": len(jargon_hits) == 0,
+        "auxiliary_docs_jargon_hits": aux_jargon_hits,
+        "internal_jargon_zero_pass": (len(jargon_hits) == 0 and len(aux_jargon_hits) == 0),
         "seoul_hits": seoul_hits,
         "busan_hits": busan_hits,
         "json_numerical_anchors_checked": len(required_anchors),
@@ -343,7 +379,7 @@ def audit_p3_manuscript(md_text: str, required_anchors: list[str], abstract_cap:
     report["all_gates_pass"] = all([
         report["abstract_cap_pass"],
         report["body_cap_pass"],
-        report["clinical_perspective_box_present"],
+        report["highlights_box_present"],
         report["display_cap_pass"],
         report["references_cap_50_pass"],
         len(uncited) == 0,

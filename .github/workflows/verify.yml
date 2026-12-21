@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Zero-PHI Audit, Counterfactual & Figure Verification
+    name: Zero-PHI Audit, Counterfactual, Partner Kit & Figure Verification
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -37,7 +37,17 @@ jobs:
       - name: Run VitalDB zero-egress transfer kit synthetic smoke check
         run: python kits/b03-vitaldb-transfer-kit/vitaldb_transfer_kit.py --synthetic-smoke
 
-      - name: Reproduce all 12 publication figures from P7-sanitized aggregate JSONs
+      - name: Run Hospital Partner Zero-Egress Offline ECG Smoke & 2x Determinism Suite
+        run: bash kits/b03-ecg-utility-audit/partner_offline_kit/run_offline_smoke.sh
+
+      - name: Verify pre-seal & partner-kit SHA-256 manifests
+        run: |
+          (cd kits/b03-ecg-utility-audit && sha256sum -c SHA256SUMS_PRE_SEAL.txt)
+          (cd kits/b03-ecg-utility-audit/partner_offline_kit && sha256sum -c MANIFEST.sha256)
+          (cd docs/partner-kit-2027 && sha256sum -c MANIFEST.sha256)
+          (cd evidence/p4-rare19-v3 && sha256sum -c MANIFEST.sha256)
+
+      - name: Reproduce all 12 Wave-1/2 figures + 3 Pack #04 v3.5 figures from archived JSONs
         run: |
           python scripts/generate_wave1_v2_figures.py
           python scripts/generate_wave2_v2_figures.py

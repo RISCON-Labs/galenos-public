@@ -19,11 +19,13 @@ Zero raw hospital PHI. 100% deterministic lightweight CPU execution (~10-20s).
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import gzip
 import hashlib
 import json
 import math
+import os
 import sys
 import time
 import zipfile
@@ -35,9 +37,47 @@ from scipy import sparse
 from scipy.optimize import minimize, minimize_scalar
 from scipy.stats import rankdata
 
-GALENOS_ROOT = Path(str(Path(__file__).resolve().parents[1] / "data" / "rare19"))
+GALENOS_ROOT = Path(os.environ.get("GALENOS_ROOT", "/Volumes/RISCON Labs/GALENOS")).resolve()
 RAW_DIR = GALENOS_ROOT / "raw_public" / "rare19_v2"
 OUT_DIR = GALENOS_ROOT / "rare19_v2" / "journal_upgrade_v3"
+
+
+def configure_paths(galenos_root: str | Path | None = None) -> None:
+    global GALENOS_ROOT, RAW_DIR, OUT_DIR
+    if galenos_root is not None:
+        GALENOS_ROOT = Path(galenos_root).expanduser().resolve()
+        RAW_DIR = GALENOS_ROOT / "raw_public" / "rare19_v2"
+        OUT_DIR = GALENOS_ROOT / "rare19_v2" / "journal_upgrade_v3"
+    if str(GALENOS_ROOT) not in sys.path:
+        sys.path.insert(0, str(GALENOS_ROOT))
+
+
+def compute_input_sha256_digests(raw_dir: Path) -> dict[str, dict[str, Any]]:
+    """Compute exact SHA-256 hex digests and byte sizes of all raw public input files."""
+    files = {
+        "phenopackets_v0_1_27_zip": raw_dir / "phenopackets.zip",
+        "publication_dates_tsv": raw_dir / "publication-dates.tsv",
+        "hgnc_2022_10_01_tsv": raw_dir / "hgnc-20221001.tsv",
+        "hpo_v2022_12_15_obo": raw_dir / "hp.obo",
+        "hpo_v2022_12_15_g2p": raw_dir / "genes_to_phenotype.txt",
+        "hpo_v2026_09_01_obo": raw_dir / "hpo_2026_09_01" / "hp.obo",
+        "hpo_v2026_09_01_g2p": raw_dir / "hpo_2026_09_01" / "genes_to_phenotype.txt",
+        "clingen_truth_json_gz": raw_dir / "clingen-truth.json.gz",
+        "clingen_knowledge_json_gz": raw_dir / "knowledge.json.gz",
+        "clingen_literature_json_gz": raw_dir / "literature.json.gz",
+    }
+    out: dict[str, dict[str, Any]] = {}
+    for key, path in files.items():
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        out[key] = {
+            "relative_path": path.relative_to(raw_dir).as_posix(),
+            "bytes": path.stat().st_size,
+            "sha256": h.hexdigest(),
+        }
+    return out
 
 sys.path.insert(0, str(GALENOS_ROOT))
 from rare19_v2.acmg_ledger import (
@@ -355,6 +395,7 @@ def load_unified_hpo_snapshot(obo_path: Path, g2p_path: Path, label: str) -> dic
         "ancToDisFreq": anc_to_dis_freq,
         "directToDis": direct_to_dis,
         "bgProbDis": bg_prob_dis,
+        "geneDirect": {g: frozenset(gene_direct[g]) for g in all_genes},
     }
 
 
@@ -407,13 +448,25 @@ def extract_phenopackets_with_negated(
 
     alt_map = snap["altMap"]
     anc_cache = snap["ancCache"]
-    eligible: list[tuple[str, str, str, str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = []
+    # Record format: (pdate, pmid, cid, snap_gene, canon_gene, calls, pos_t, neg_t)
+    eligible: list[tuple[str, str, str, str, str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = []
+    zip_total_entries = 0
+    zip_json_cases = 0
+    cases_with_excluded_raw = 0
+    total_excluded_raw = 0
+    single_pmid_with_date = 0
 
     with zipfile.ZipFile(zip_path) as zf:
         for info in zf.infolist():
+            zip_total_entries += 1
             if not info.filename.endswith(".json"):
                 continue
+            zip_json_cases += 1
             doc = json.loads(zf.read(info))
+            ex_cnt = sum(1 for pf in doc.get("phenotypicFeatures", []) if pf.get("excluded"))
+            if ex_cnt > 0:
+                cases_with_excluded_raw += 1
+                total_excluded_raw += ex_cnt
             pmids = {
                 str(er.get("id", ""))[5:].strip()
                 for er in doc.get("metaData", {}).get("externalReferences", [])
@@ -425,6 +478,7 @@ def extract_phenopackets_with_negated(
             pdate = pub_dates.get(pmid, "")
             if not pdate:
                 continue
+            single_pmid_with_date += 1
 
             pos_terms, neg_terms = [], []
             for pf in doc.get("phenotypicFeatures", []):
@@ -465,31 +519,85 @@ def extract_phenopackets_with_negated(
                 continue
             canon_gene = next(iter(solved_genes))
             snap_gene = sym_to_snap.get(canon_gene, canon_gene)
-            eligible.append((info.filename, pdate, pmid, snap_gene, tuple(sorted(calls)), pos_t, neg_t))
+            eligible.append((pdate, pmid, info.filename, snap_gene, canon_gene, tuple(sorted(calls)), pos_t, neg_t))
 
-    ref_sigs: set[tuple[str, tuple[str, ...], tuple[str, ...]]] = set()
-    dev_sigs: set[tuple[str, tuple[str, ...], tuple[str, ...]]] = set()
-    dev_2023, test_24_25, after_2025 = [], [], []
+    # Strictly order-independent period-set deduplication:
+    # 1) Canonical sort by (pub_date, pmid, case_id) so output is 100% independent of ZIP archive entry order.
+    eligible.sort(key=lambda r: (r[0], r[1], r[2]))
 
-    for cid, pdate, pmid, gene, calls, pos_t, neg_t in eligible:
-        sig = (gene, calls, pos_t)
-        if pdate <= "2022-12-20":
-            ref_sigs.add(sig)
-        elif pdate <= "2023-12-31":
-            if sig not in ref_sigs:
-                dev_sigs.add(sig)
-                dev_2023.append((gene, pos_t, neg_t, pmid, cid))
-        elif pdate <= "2025-12-31":
-            if sig not in ref_sigs and sig not in dev_sigs:
-                test_24_25.append((gene, pos_t, neg_t, pmid, cid))
-        else:
-            if sig not in ref_sigs and sig not in dev_sigs:
-                after_2025.append((gene, pos_t, neg_t, pmid, cid))
+    period_specs = [
+        ("pre_cutoff_le_2022_12_20", "<= 2022-12-20", lambda d: d <= "2022-12-20"),
+        ("dev_2022_12_21_to_2023_12_31", "2022-12-21 to 2023-12-31", lambda d: "2022-12-21" <= d <= "2023-12-31"),
+        ("eval_2024_01_01_to_2025_12_31", "2024-01-01 to 2025-12-31", lambda d: "2024-01-01" <= d <= "2025-12-31"),
+        ("post_2025_gt_2025_12_31", "> 2025-12-31", lambda d: d > "2025-12-31"),
+    ]
+    period_records: dict[str, list[tuple[str, str, str, str, str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]]] = {}
+    period_full_sigs: dict[str, set[tuple[str, tuple[str, ...], tuple[str, ...]]]] = {}
+    assigned_total = 0
+    for pkey, _, pred in period_specs:
+        recs = [r for r in eligible if pred(r[0])]
+        period_records[pkey] = recs
+        period_full_sigs[pkey] = {(r[4], r[5], r[6]) for r in recs}
+        assigned_total += len(recs)
+    if assigned_total != len(eligible):
+        raise RuntimeError(f"Period partition mismatch: assigned {assigned_total} vs eligible {len(eligible)}")
+
+    prior_sigs: set[tuple[str, tuple[str, ...], tuple[str, ...]]] = set()
+    kept_by_period: dict[str, list[tuple[str, tuple[str, ...], tuple[str, ...], str, str]]] = {}
+    period_audit: dict[str, dict[str, Any]] = {}
+
+    for pkey, date_range, _ in period_specs:
+        recs = period_records[pkey]
+        seen_within: set[tuple[str, tuple[str, ...], tuple[str, ...]]] = set()
+        kept: list[tuple[str, tuple[str, ...], tuple[str, ...], str, str]] = []
+        cross_prior_dup = 0
+        within_dup = 0
+        for pdate, pmid, cid, snap_gene, canon_gene, calls, pos_t, neg_t in recs:
+            sig = (canon_gene, calls, pos_t)
+            if sig in prior_sigs:
+                cross_prior_dup += 1
+                continue
+            if sig in seen_within:
+                within_dup += 1
+                continue
+            seen_within.add(sig)
+            kept.append((snap_gene, pos_t, neg_t, pmid, cid))
+        kept_by_period[pkey] = kept
+        period_audit[pkey] = {
+            "date_window": date_range,
+            "raw_eligible_cases": len(recs),
+            "unique_signatures_in_period": len(period_full_sigs[pkey]),
+            "excluded_cross_period_prior_cases": cross_prior_dup,
+            "excluded_within_period_duplicate_cases": within_dup,
+            "kept_deduplicated_cases": len(kept),
+            "kept_unique_genes": len({x[0] for x in kept}),
+        }
+        prior_sigs |= period_full_sigs[pkey]
+
+    pkeys = [p[0] for p in period_specs]
+    cross_overlaps: dict[str, int] = {}
+    for i in range(len(pkeys)):
+        for j in range(i + 1, len(pkeys)):
+            cross_overlaps[f"{pkeys[i]}__vs__{pkeys[j]}"] = len(period_full_sigs[pkeys[i]] & period_full_sigs[pkeys[j]])
 
     return {
-        "dev_2023": dev_2023,
-        "test_2024_2025": test_24_25,
-        "after_2025": after_2025,
+        "pre_2022_12_20": kept_by_period["pre_cutoff_le_2022_12_20"],
+        "dev_2023": kept_by_period["dev_2022_12_21_to_2023_12_31"],
+        "test_2024_2025": kept_by_period["eval_2024_01_01_to_2025_12_31"],
+        "after_2025": kept_by_period["post_2025_gt_2025_12_31"],
+        "dedup_audit": {
+            "signature_definition": "(hgnc_canonical_gene, sorted_variant_descriptor_ids, sorted_canonical_positive_hpo_terms)",
+            "canonical_sort_key": "(pub_date_iso, pmid, zip_entry_path)",
+            "order_independent": True,
+            "zip_total_entries": zip_total_entries,
+            "zip_json_cases": zip_json_cases,
+            "cases_with_excluded_hpo_terms": cases_with_excluded_raw,
+            "total_excluded_hpo_annotations": total_excluded_raw,
+            "single_pmid_with_pubdate_cases": single_pmid_with_date,
+            "total_eligible_cases": len(eligible),
+            "periods": period_audit,
+            "pairwise_signature_overlaps": cross_overlaps,
+        },
     }
 
 
@@ -1257,7 +1365,7 @@ def run_clingen_full_audit(base: Path) -> dict[str, Any]:
         g_list = sorted(blind_set)
         g_idx_map = {g: [i for i, gg in enumerate(g_def) if gg == g] for g in g_list}
         b_aurocs, b_conc = [], []
-        for _ in range(1000):
+        for _ in range(2000):
             sampled_g = rng.choice(g_list, size=len(g_list), replace=True)
             idxs = []
             ok_s = tot_s = 0
@@ -1418,7 +1526,7 @@ def run_clingen_full_audit(base: Path) -> dict[str, Any]:
         g_map = {g: [i for i, gg in enumerate(g_list_all) if gg == g] for g in g_uniq}
         rng = np.random.default_rng(20261221)
         deltas = []
-        for _ in range(1000):
+        for _ in range(2000):
             idxs = [idx for gg in rng.choice(g_uniq, size=len(g_uniq), replace=True) for idx in g_map[gg]]
             yy = ya[idxs]
             if yy.sum() > 0 and (1 - yy).sum() > 0:
@@ -1519,8 +1627,14 @@ def run_clingen_full_audit(base: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run GALENOS P4 v3.5 journal benchmark suite.")
+    parser.add_argument("--galenos-root", type=str, default=None, help="Path to GALENOS root directory (or set GALENOS_ROOT).")
+    args = parser.parse_args()
+    configure_paths(args.galenos_root)
+
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    input_digests = compute_input_sha256_digests(RAW_DIR)
 
     print("[1/5] Loading HPO v2022-12-15 (9-col) and HPO v2026-09-01 (6-col) with CSR matrices...", flush=True)
     s22 = load_unified_hpo_snapshot(RAW_DIR / "hp.obo", RAW_DIR / "genes_to_phenotype.txt", "v2022-12-15")
@@ -1528,7 +1642,7 @@ def main() -> None:
     print(f"  2022: terms={s22['activeTerms']}, genes={s22['nGenes']}, diseases={s22['nDis']}, cols={s22['schemaCols']} ({time.time()-t0:.1f}s)", flush=True)
     print(f"  2026: terms={s26['activeTerms']}, genes={s26['nGenes']}, diseases={s26['nDis']}, cols={s26['schemaCols']} ({time.time()-t0:.1f}s)", flush=True)
 
-    print("[2/5] Extracting phenopacket cohorts & verifying exact 1,874 vs 1,875 set nesting...", flush=True)
+    print("[2/5] Extracting order-independent deduplicated phenopacket cohorts & verifying strict set nesting...", flush=True)
     c22_ncbi = extract_phenopackets_with_negated(RAW_DIR / "phenopackets.zip", RAW_DIR / "publication-dates.tsv", RAW_DIR / "hgnc-20221001.tsv", s22, use_ncbi_id_map=True)
     c22_sym = extract_phenopackets_with_negated(RAW_DIR / "phenopackets.zip", RAW_DIR / "publication-dates.tsv", RAW_DIR / "hgnc-20221001.tsv", s22, use_ncbi_id_map=False)
     c26_ncbi = extract_phenopackets_with_negated(RAW_DIR / "phenopackets.zip", RAW_DIR / "publication-dates.tsv", RAW_DIR / "hgnc-20221001.tsv", s26, use_ncbi_id_map=True)
@@ -1549,7 +1663,7 @@ def main() -> None:
     sum22_sym = summarize_ranks_with_cluster_bootstrap(c22_sym["test_2024_2025"], r22_sym)
     print(f"  Done HPO 2022 ({time.time()-t0:.1f}s)", flush=True)
 
-    print("[4/5] Running 13 phenotype ranking methods on HPO v2026-09-01 (exact matched n=1,874 + common 61-gene n=701)...", flush=True)
+    print("[4/5] Running 13 phenotype ranking methods on HPO v2026-09-01 (exact matched evaluation + common 61-gene subset)...", flush=True)
     r26_matched = compute_all_ranks_for_cohort(c26_matched_1874, s26)
     sum26_matched = summarize_ranks_with_cluster_bootstrap(c26_matched_1874, r26_matched)
 
@@ -1561,6 +1675,13 @@ def main() -> None:
     r26_common701 = {m: [r26_matched[m][i] for i, x in enumerate(c26_matched_1874) if x[4] in idx22_cids] for m in r26_matched}
     sum22_common701 = summarize_ranks_with_cluster_bootstrap(c22_common701, r22_common701)
     sum26_common701 = summarize_ranks_with_cluster_bootstrap(c26_common701, r26_common701)
+
+    # Top gene counts in common 61-gene indexed subset and novel 2026-entered gene counts
+    c61_gene_counts = collections.Counter(x[0] for x in c22_common701)
+    unidx22_cids = {c22_ncbi["test_2024_2025"][i][4] for i, rk in enumerate(r22_test["M1_GALENOS_v3_Hybrid_BMA"]) if rk == -1}
+    c26_absent_in_22 = [x for x in c26_matched_1874 if x[4] in unidx22_cids]
+    c26_entered_in_26 = [x for x in c26_absent_in_22 if x[0] in s26["geneToIdx"]]
+    novel26_gene_counts = collections.Counter(x[0] for x in c26_entered_in_26)
 
     r22_after25 = compute_all_ranks_for_cohort(c22_ncbi["after_2025"], s22)
     sum22_after25 = summarize_ranks_with_cluster_bootstrap(c22_ncbi["after_2025"], r22_after25)
@@ -1606,8 +1727,21 @@ def main() -> None:
     print(f"  All finished in {time.time()-t0:.1f}s", flush=True)
 
     payload = {
-        "schema": "galenos-p4-rare19-journal-upgrade-v3",
+        "schema": "galenos-p4-rare19-journal-upgrade-v3.5",
+        "bootstrap_replicates": 2000,
+        "bootstrap_seed": 20261221,
         "runtime_seconds": round(time.time() - t0, 2),
+        "input_sha256_digests": input_digests,
+        "deduplication_audit": {
+            "v2022_12_15_ncbi": c22_ncbi["dedup_audit"],
+            "v2026_09_01_ncbi": c26_ncbi["dedup_audit"],
+            "common61_top_genes": c61_gene_counts.most_common(10),
+            "absent_in_2022_n_cases": len(c26_absent_in_22),
+            "absent_in_2022_n_genes": len({x[0] for x in c26_absent_in_22}),
+            "entered_v2026_n_cases": len(c26_entered_in_26),
+            "entered_v2026_n_genes": len({x[0] for x in c26_entered_in_26}),
+            "entered_v2026_top_genes": novel26_gene_counts.most_common(10),
+        },
         "hpo_snapshots": {
             "v2022_12_15": {"activeTerms": s22["activeTerms"], "genes": s22["nGenes"], "diseases": s22["nDis"], "g2pRows": s22["g2pRows"], "schemaCols": s22["schemaCols"]},
             "v2026_09_01": {"activeTerms": s26["activeTerms"], "genes": s26["nGenes"], "diseases": s26["nDis"], "g2pRows": s26["g2pRows"], "schemaCols": s26["schemaCols"]},
@@ -1622,7 +1756,7 @@ def main() -> None:
         "hpo_test_2024_2025_v2022_ncbi": sum22_test,
         "hpo_test_2024_2025_v2022_symbol_only_sensitivity": sum22_sym,
         "hpo_dev_2023_v2022_ncbi": sum22_dev,
-        "hpo_test_2024_2025_v2026_matched1874_ncbi": sum26_matched,
+        "hpo_test_2024_2025_v2026_matched_ncbi": sum26_matched,
         "hpo_common61_v2022": sum22_common701,
         "hpo_common61_v2026": sum26_common701,
         "hpo_after_2025_v2022_ncbi": sum22_after25,
@@ -1637,7 +1771,7 @@ def main() -> None:
     sha = hashlib.sha256(out_bytes).hexdigest()
     print(f"SAVED: {out_path} ({len(out_bytes)} bytes, sha256={sha})", flush=True)
 
-    print("\n=== HEADLINE: COMMON 61-GENE ANNOTATION GROWTH (n=701) & ORTHOGONAL LEAKAGE DECOMPOSITION (n=1,874) ===")
+    print(f"\n=== HEADLINE: COMMON 61-GENE CROSS-RELEASE EFFECT (n={len(c22_common701)}) & ADDITIVE DECOMPOSITION (n={len(c26_matched_1874):,}) ===")
     print(f"{'Method':30s} | {'C61-CW22':>8s} {'C61-CW26':>8s} {'+C61CW':>7s} | {'C61-GM22':>8s} {'C61-GM26':>8s} {'+C61GM':>7s} | {'All22->26':>11s} | {'Annot+':>6s} {'Index+':>6s}")
     print("-" * 118)
     for m, d in leakage_decomp.items():

@@ -1,23 +1,23 @@
 item_ref,topic,status,v3_evidence_summary
-Item 1,Title,MET,Identifies external human-validated single-lead ECG attenuation and incremental 1-year mortality utility design
-Item 2,Abstract,MET,Structured Background/Methods/Results/Conclusions with 97.5% Bonferroni CIs and primary gate verdicts
-Item 3a-b,Background & intended use,MET,"Cites Ribeiro2020, Raghunath2020, Lima2021, Attia2019, Hannun2019, Strodthoff2021, Wagner2020; dry-lab scope explicit"
-Item 4,Objectives,MET,Pre-registered co-primary confirmatory families H1a-H1c (PTB-XL Fold 10) and H2a-H2d (ECG_SEALED_B)
-Item 5a-b,Data sources & dates,MET,"MIMIC-IV-ECG 1.0, MIMIC-IV v3.1, PTB-XL v1.0.3 (10.13026/kfzx-aw45) DOIs and date-shift/vital-records linkage disclosed"
-Item 6a-b,Participants & eligibility,MET,"BIDMC 368,206-subject 7-layer isolation, CXR quarantine, 1 ECG/patient, and PTB-XL Fold 10 100% human-validated"
-Item 7,Data preparation & QC,MET,"Strict native 500-Hz WFDB grammar, dynamic aVF/aVL remap, Einthoven-Goldberger gate, raw physical-mV HOLD QC"
-Item 8a-c,Outcome provenance,MET,Separates external human-validated PTB-XL SCP labels (dual-review % disclosed) from MIMIC automated cart and vital status
-Item 9a-b,Predictors,MET,"Pure 12L/1L waveforms, 144 waveform biomarkers, 5-knot Harrell RCS age+sex basis (D1), and anchor_age limits"
-Item 10,Sample size,MET,"Fixed public benchmark partitions (60,000 DEV; 11,987 ECG_SEALED_B; 2,198 PTB-XL Fold 10) with 2,000-rep cluster CIs"
-Item 11,Missing data,MET,Zero WFDB zero-fill; complete-case mortality exclusion without imputation; blank dod survival assumption disclosed
-Item 12a-g,Analytical methods,MET,"DEV_FIT/DEV_ES vs 100% unseen DEV_VAL, Bonferroni 97.5% CIs, full calibration, modeled DCA, HOLD, and public code"
-Item 13,Class imbalance,MET,"No synthetic oversampling; task weights documented; AUPRC, Brier, and calibration reported"
-Item 14,Subgroup heterogeneity,MET,"Descriptive sex (F/M) and age (<55, 55-72, >=73) discrimination and calibration heterogeneity reported in Table S6"
-Item 15,Model output & thresholds,MET,"Pre-locked DCA grid (0.02-0.30) with hypothetical clinical action and selective HOLD cutoff (tau_epi_90, threshold 0.10)"
-Item 16,Train vs eval differences,MET,"Cross-hospital MIMIC vs PTB-XL label provenance, gain, channel order, and calibration drift (MI O:E 1.15, LVH O:E 0.61) quantified"
-Item 17,Ethical approval,MET,PhysioNet de-identified licenses and originating IRB waivers cited
-Item 18a-f,Open science & protocol,MET,"USD 0 funding, RISCON Labs disclosure, public pre-seal git commit, MIT code, frozen manifests, and Stage B receipt"
-Item 19,Patient & public involvement,NOT_PERFORMED,Computational dry-lab study without patient/public involvement
-Item 20-23,Results & performance,MET,"Dual-cohort CIs, full calibration, modeled DCA, HOLD Brier vs binary dissociation, and subgroup performance reported verbatim"
-Item 24,Model updating,NOT_APPLICABLE,Frozen single-shot confirmatory evaluation with zero post-unseal retuning
-Item 25-27,Limitations & usability,MET,"Single-center mortality, operational survival coding, resting vs wearable gap, external calibration drift, and mandatory clinical validation"
+Item 1,Title,MET,Identifies external 12-lead-to-Lead-I spatial diagnostic attenuation and prespecified internal 1-year recorded mortality evaluation
+Item 2,Abstract,MET,"Structured Background/Methods/Results/Conclusions stating 12-lead PTB-XL label boundary, recorded mortality definition, zero external mortality follow-up, and 97.5% CIs"
+Item 3a-b,Background & intended use,MET,"Cites Ribeiro2020, Raghunath2020, Lima2021, Attia2019, Hannun2019, Strodthoff2021, Wagner2020; retrospective electrocardiography scope explicit"
+Item 4,Objectives,MET,Prespecified co-primary confirmatory families H1a-H1c (external PTB-XL Fold 10) and H2a-H2d (untouched internal reserve cohort)
+Item 5a-b,Data sources & dates,MET,"MIMIC-IV-ECG 1.0, MIMIC-IV v3.1, and PTB-XL v1.0.3 (10.13026/kfzx-aw45) DOIs, licenses, and date-shift/vital-records linkage disclosed"
+Item 6a-b,Participants & eligibility,MET,"Complete denominators reported: 368,206 BIDMC subjects, 278 CXR exclusions, 60,000 development (42,100/5,900/12,000), 12,056 retired holdout, 11,987 internal reserve, and 2,198 PTB-XL ECGs (1,904 patients)"
+Item 7,Data preparation & QC,MET,"Strict native 500-Hz WFDB parser, dynamic aVF/aVL header remap, Einthoven-Goldberger <0.02 mV verification (100.00% PTB-XL pass), and raw physical-mV flatline/saturation QC"
+Item 8a-c,Outcome provenance,MET,Distinguishes PTB-XL 12-lead human ECG annotations (3.1% dual review; not echo LVH or clinical MI) from MIMIC cart labels and recorded 1-year mortality (blank death date coded as surviving)
+Item 9a-b,Predictors,MET,"Resting 12-lead/Lead-I waveforms, 144 waveform features, and 5-knot Harrell RCS age+sex basis (D1); omission of ECG intervals, comorbidities, and care-setting strata disclosed"
+Item 10,Sample size,MET,"Fixed benchmark cohorts (60,000 development; 11,987 internal reserve with 974 recorded deaths; 2,198 PTB-XL Fold 10) with 2,000-replicate patient-cluster CIs"
+Item 11,Missing data,MET,"Complete-case unlinked mortality exclusion (<10 of 11,987 records, suppressed per PhysioNet DUA <10 rule); blank death-date survival assumption explicitly bounded"
+Item 12a-g,Analytical methods,MET,"Discloses training (42,100), early-stopping (5,900), and unseen calibration (12,000) splits, D1 vs D3 fitting-split difference, Stage A calibration-split metrics, and Bonferroni 97.5% CIs"
+Item 13,Class imbalance,MET,"No synthetic oversampling; uniform/prespecified task weights; AUPRC, Brier score, O:E ratio, and calibration slope reported"
+Item 14,Subgroup heterogeneity,MET,"Descriptive sex (Female/Male) and age (<55, 55-72, >=73 years) discrimination and calibration heterogeneity reported in Table S6"
+Item 15,Model output & thresholds,MET,"Prespecified modeled DCA grid (0.02-0.30) and selective abstention cutoff (90th-percentile dispersion 0.7049, threshold 0.10; 10.3% deferred)"
+Item 16,Train vs eval differences,MET,"Cross-archive MIMIC vs PTB-XL label provenance, gain, aVF/aVL channel order, and external calibration drift (composite O:E 3.57, MI O:E 1.15, LVH O:E 0.61) quantified"
+Item 17,Ethical approval,MET,De-identified PhysioNet dataset licenses and originating IRB waivers cited
+Item 18a-f,Open science & licensing,MET,"USD 0 external funding, RISCON Labs clinical-audit software COI disclosed, MIT License for code, CC BY 4.0 for aggregate receipts and protocol"
+Item 19,Patient & public involvement,NOT_PERFORMED,Retrospective computational study without patient or public involvement
+Item 20-23,Results & performance,MET,"Dual-cohort CIs, architecture-matched XResNet1D replication, full calibration, modeled DCA, negative abstention result (0.99-fold), and subgroup metrics reported"
+Item 24,Model updating,NOT_APPLICABLE,Frozen single-pass confirmatory evaluation without post-evaluation retuning
+Item 25-27,Limitations & usability,MET,"12-lead ECG label boundary, zero external mortality validation, blank death-date coding, D1/D3 split & omitted clinical covariates, calibration drift, and mandatory partner validation"

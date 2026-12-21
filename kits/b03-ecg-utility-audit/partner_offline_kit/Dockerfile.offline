@@ -1,0 +1,66 @@
+# syntax=docker/dockerfile:1.6
+# GALENOS B03 (ECG Waveform) Zero-Egress Offline Partner Validation Container
+# Pre-Seal Commit: 4f4df31a92281a28e3e8fdddc0b512d45e5b279b
+# Canonical Stage B Receipt SHA-256: 52ba6040ac132a7996f82e0f8be693a2195f2bdcce783a8677e9f496cc4c5369
+#
+# Air-Gapped Build & Hardened Invocation (Zero Network / Read-Only RootFS / Unprivileged UID 10001):
+#   docker build -f Dockerfile.offline -t galenos-ecg-offline-audit:1.0.0 .
+#   docker run --rm \
+#     --network=none \
+#     --read-only \
+#     --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+#     --cap-drop=ALL \
+#     --security-opt=no-new-privileges:true \
+#     --pids-limit=64 \
+#     --memory=512m \
+#     --user 10001:10001 \
+#     galenos-ecg-offline-audit:1.0.0
+
+FROM python:3.12-slim-bookworm
+
+LABEL org.opencontainers.image.title="GALENOS B03 Offline ECG Validation Kit" \
+      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.vendor="GALENOS Medical Research Group, RISCON Labs" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.revision="4f4df31a92281a28e3e8fdddc0b512d45e5b279b" \
+      org.opencontainers.image.description="Research-only zero-egress offline WFDB 500-Hz 12-lead physical & P7 disclosure-control verification harness."
+
+ENV GALENOS_ZERO_EGRESS=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=0 \
+    PIP_NO_INDEX=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    LC_ALL=C.UTF-8 \
+    TZ=UTC
+
+RUN groupadd --gid 10001 galenos && \
+    useradd --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin galenos && \
+    mkdir -p /opt/galenos/partner_offline_kit
+
+WORKDIR /opt/galenos/partner_offline_kit
+
+COPY --chown=0:0 --chmod=0555 offline_wfdb_smoke_validator.py run_offline_smoke.sh ./
+COPY --chown=0:0 --chmod=0444 SBOM.cdx.json README.md partner_smoke_receipt.json ./
+
+USER 10001:10001
+
+# Entrypoint enforces OS-level zero-route verification (/proc/net/route or ip route)
+# before delegating to the runtime Python socket-blocked 2x determinism smoke harness.
+ENTRYPOINT ["/bin/bash", "-c", "\
+set -euo pipefail; \
+if [ \"$(id -u)\" -ne 10001 ] || [ \"$(id -g)\" -ne 10001 ]; then \
+  echo 'CISO_GATE_FAIL: container must execute as unprivileged uid=10001 gid=10001' >&2; exit 11; \
+fi; \
+if [ -r /proc/net/route ]; then \
+  NON_LO_ROUTES=$(awk 'NR>1 && $1!=\"lo\" {count++} END {print count+0}' /proc/net/route); \
+  if [ \"$NON_LO_ROUTES\" -gt 0 ]; then \
+    echo \"CISO_GATE_FAIL: detected $NON_LO_ROUTES non-loopback network routes; invoke with --network=none\" >&2; exit 12; \
+  fi; \
+fi; \
+if command -v ip >/dev/null 2>&1; then \
+  if [ -n \"$(ip route show 2>/dev/null)\" ]; then \
+    echo 'CISO_GATE_FAIL: active IP routing table detected; invoke with --network=none' >&2; exit 13; \
+  fi; \
+fi; \
+exec /bin/bash /opt/galenos/partner_offline_kit/run_offline_smoke.sh \"$@\"", "--"]
