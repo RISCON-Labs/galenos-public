@@ -1,0 +1,74 @@
+{
+  "all_pass": true,
+  "ecg_dev_csv_sha256": "66df8edd65e92e2e8e7c15d88d17a420ff7bab6c62cf1f75e30f3d51373fa453",
+  "ecg_dev_einthoven_goldberger": {
+    "cohort": "ECG_DEV_60K",
+    "median_residual_mv": {
+      "einthoven_II_minus_I_plus_III": 1e-05,
+      "goldberger_aVF": 0.000968,
+      "goldberger_aVL": 0.000988,
+      "goldberger_aVR": 0.000992
+    },
+    "min_pass_fraction": 0.99,
+    "n_fail": 36,
+    "n_pass": 59964,
+    "n_records": 60000,
+    "p99_max_residual_mv": 0.015961,
+    "pass_fraction": 0.9994,
+    "raw_uncentered_pass_fraction": 0.95825,
+    "status": "PASS",
+    "tol_mv": 0.02
+  },
+  "ecg_dev_npy_sha256": "3135648e554d6feb845ab5e301bf7473c6ee50fe2282a68f2932e6602e253cb6",
+  "fast_auroc_exact": {
+    "max_abs_diff": 1.1102230246251565e-16,
+    "status": "PASS"
+  },
+  "harrell_rcs_k5": {
+    "d1_predictors": 9,
+    "d2_left": 1.1102230246251565e-16,
+    "d2_right": 7.105427357601002e-14,
+    "df_spline": 4,
+    "status": "PASS"
+  },
+  "mode": "stage_a_full_with_ecg_dev",
+  "p7_masking": {
+    "status": "PASS"
+  },
+  "stage_a_official_dev_gate_passed": true,
+  "synthetic_wfdb_and_grammar": {
+    "blocks": {
+      "bad_fs_100": true,
+      "bad_unit_uV": true,
+      "dup_lead": true,
+      "excess_dat": true,
+      "truncated_dat": true,
+      "unk_lead": true,
+      "zero_gain": true
+    },
+    "eg": {
+      "cohort": "SYNTH_PTBXL",
+      "median_residual_mv": {
+        "einthoven_II_minus_I_plus_III": 0.00045,
+        "goldberger_aVF": 0.000397,
+        "goldberger_aVL": 0.000244,
+        "goldberger_aVR": 0.000244
+      },
+      "min_pass_fraction": 1.0,
+      "n_fail": 0,
+      "n_pass": 1,
+      "n_records": 1,
+      "p99_max_residual_mv": 0.00045,
+      "pass_fraction": 1.0,
+      "raw_uncentered_pass_fraction": 0.0,
+      "status": "PASS",
+      "tol_mv": 0.02
+    },
+    "err_avf_mv": 0.003507,
+    "err_avl_mv": 0.000454,
+    "pre_median_max_mv": 0.0004,
+    "sentinel_exact_neg32768": true,
+    "status": "PASS",
+    "unswapped_blocked": true
+  }
+}
