@@ -7,6 +7,7 @@ import html
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -181,7 +182,7 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
             if m:
                 cap, rel = m.group(1), m.group(2)
                 fp = (fig_base_dir / rel).resolve()
-                parts.append(f'<figure><img src="file://{fp}" alt="figure"/><figcaption>{inline_md_to_html(cap)}</figcaption></figure>')
+                parts.append(f'<figure><img src="{fp.as_uri()}" alt="figure"/><figcaption>{inline_md_to_html(cap)}</figcaption></figure>')
             i += 1
         elif s.startswith("|") and i + 1 < len(lines) and lines[i + 1].strip().startswith("|"):
             close_ul()
@@ -250,10 +251,21 @@ def md_to_pdf_chrome(md_text: str, out_pdf: Path, fig_base_dir: Path, title: str
     tmp_html = out_pdf.with_suffix(".tmp.html")
     tmp_html.write_text(html_doc, encoding="utf-8")
     try:
-        subprocess.run(
-            [str(CHROME_BIN), "--headless=new", "--disable-gpu", "--no-sandbox", f"--print-to-pdf={out_pdf}", "--no-pdf-header-footer", f"file://{tmp_html.resolve()}"],
-            check=True, capture_output=True,
-        )
+        with tempfile.TemporaryDirectory(prefix="p3_chrome_") as udir:
+            subprocess.run(
+                [
+                    str(CHROME_BIN),
+                    "--headless=new",
+                    "--disable-gpu",
+                    "--no-sandbox",
+                    f"--user-data-dir={udir}",
+                    f"--print-to-pdf={out_pdf}",
+                    "--no-pdf-header-footer",
+                    tmp_html.resolve().as_uri(),
+                ],
+                check=True,
+                capture_output=True,
+            )
     finally:
         tmp_html.unlink(missing_ok=True)
 

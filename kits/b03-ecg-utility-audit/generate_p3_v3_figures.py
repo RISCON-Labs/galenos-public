@@ -76,8 +76,8 @@ def make_fig1(res: Dict[str, Any], out_path: pathlib.Path) -> None:
     boxes = [
         (0.03, 0.78, 0.94, 0.17, PAL["pale_blue"], PAL["navy"],
          "Stage A — Strict DEV-Only Training & Calibration Freeze (Zero Holdout Access)\n"
-         "MIMIC-IV-ECG 1.0 DEV (60,000 unique patients): DEV_FIT (7/8) + DEV_ES (1/8) train 11 CNN/RNNs + 2 GBDTs + D1 RCS\n"
-         "100% Unseen DEV_VAL (12,000) fits temperature scalers, stacking weights, D3 fusion, and tau_epi_90"),
+         "MIMIC-IV-ECG DEV (60,000): DEV_FIT (42.1k) + DEV_ES (5.9k) train 11 NNs + 2 GBDTs + D1 RCS\n"
+         "100% Unseen DEV_VAL (12,000) fits scalers, stacking, D3 fusion, and tau_epi_90"),
         (0.03, 0.54, 0.94, 0.17, "#FEF9C3", PAL["amber"],
          f"Immutable Pre-Seal Freeze & Cross-Model Static Audit (External Public Commit)\n"
          f"Git Commit: {res['external_git_commit'][:12]}...  |  Zero-Reinference Lock on Burned ECG_SEALED_A (n=12,056)\n"
@@ -101,7 +101,7 @@ def make_fig1(res: Dict[str, Any], out_path: pathlib.Path) -> None:
         rect = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.015,rounding_size=0.02",
                                       facecolor=fc, edgecolor=ec, linewidth=1.6)
         ax1.add_patch(rect)
-        ax1.text(x + 0.02, y + h / 2, txt, va="center", ha="left", fontsize=8.3, linespacing=1.35, color="#0F172A")
+        ax1.text(x + 0.02, y + h / 2, txt, va="center", ha="left", fontsize=7.9, linespacing=1.35, color="#0F172A")
 
     arrow_kw = dict(arrowstyle="-|>", color=PAL["slate"], lw=1.6, mutation_scale=14)
     ax1.annotate("", xy=(0.50, 0.72), xytext=(0.50, 0.78), arrowprops=arrow_kw)
@@ -128,7 +128,7 @@ def make_fig1(res: Dict[str, Any], out_path: pathlib.Path) -> None:
         f"    Pass rate = {ptb_eg['pass_fraction']*100:.2f}% (p99 = {ptb_eg['p99_max_residual_mv']:.4f} mV)\n"
         f"    Pre-median physical mV pass = {res['ptbxl_fold10_provenance']['pre_median_physical_mv_pass_fraction_lt002']*100:.2f}%\n\n"
         f"• ECG_SEALED_B (n={sb_eg['n_records']:,}):\n"
-        f"    Pass rate = {sb_eg['pass_fraction']*100:.2f}% (p99 = {sb_eg['p99_max_residual_mv']:.4f} mV)\n\n"
+        f"    Pass rate > 99.9% (p99 = {sb_eg['p99_max_residual_mv']:.4f} mV)\n\n"
         "• Identical 5-sample block average (500 Hz → 100 Hz)\n"
         "  applied to BOTH MIMIC-IV-ECG & PTB-XL Fold 10."
     )
@@ -184,8 +184,9 @@ def make_fig2(res: Dict[str, Any], out_path: pathlib.Path) -> None:
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(labels)
     ax1.invert_yaxis()
-    ax2.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92)
-    fig.tight_layout()
+    handles, leg_labels = ax1.get_legend_handles_labels()
+    fig.legend(handles, leg_labels, loc="lower center", ncol=4, frameon=True, facecolor="white", bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=[0, 0.05, 1, 1])
     fig.savefig(out_path)
     plt.close(fig)
 
@@ -212,15 +213,17 @@ def make_fig3(res: Dict[str, Any], out_path: pathlib.Path) -> None:
     bars = ax1.bar(x, aucs, width=0.58, color=cols, edgecolor="#1E293B", linewidth=0.9, zorder=2)
 
     for i, (k, _, _) in enumerate(m_keys):
+        top_y = aucs[i]
         if "auroc_ci975_bonf" in mc[k]:
             lo, hi = mc[k]["auroc_ci975_bonf"]
             ax1.errorbar(i, aucs[i], yerr=[[aucs[i] - lo], [hi - aucs[i]]], fmt="none",
                          ecolor="#0F172A", elinewidth=1.8, capsize=4, zorder=3)
+            top_y = hi
         lbl = f"{aucs[i]:.4f}\nBrier {mc[k]['brier']:.4f}\nSlope {mc[k]['cal_slope']:.2f}"
-        ax1.text(i, aucs[i] + 0.015, lbl, ha="center", va="bottom", fontsize=7.6, color="#0F172A")
+        ax1.text(i, top_y + 0.005, lbl, ha="center", va="bottom", fontsize=7.6, color="#0F172A")
 
     ax1.axhline(0.80, color=PAL["amber"], linestyle="--", lw=1.2, label="H2a D2 lower 97.5% CI ≥ 0.80")
-    ax1.set_ylim(0.68, 0.92)
+    ax1.set_ylim(0.68, 0.935)
     ax1.set_xticks(x)
     ax1.set_xticklabels([lbl for _, lbl, _ in m_keys], fontsize=8.0)
     ax1.set_ylabel("1-Year Mortality AUROC (ECG_SEALED_B)")
@@ -252,8 +255,10 @@ def make_fig3(res: Dict[str, Any], out_path: pathlib.Path) -> None:
         if r["threshold_pt"] in (0.05, 0.10, 0.20):
             ax2.annotate(f"ΔNB {r['delta_nb_D3_minus_D1']:+.4f}",
                          xy=(r["threshold_pt"], r["nb_D3_RawECG_Plus_AgeSex"]),
-                         xytext=(0, 8), textcoords="offset points", ha="center", fontsize=7.6,
-                         color=PAL["navy"], fontweight="bold")
+                         xytext=(8, 12), textcoords="offset points", ha="left", fontsize=7.8,
+                         color=PAL["navy"], fontweight="bold",
+                         bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#CBD5E1", alpha=0.92),
+                         arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.8))
 
     ax2.set_xlabel("Decision Threshold Probability (p_t)")
     ax2.set_ylabel("Patient-Level Net Benefit")
@@ -295,11 +300,11 @@ def make_fig4(res: Dict[str, Any], out_path: pathlib.Path) -> None:
 
     for i in range(len(band_labels)):
         if np.isfinite(dec_obs[i]):
-            ax1.text(i, dec_obs[i] + 0.008, f"{dec_obs[i]*100:.1f}%", ha="center", va="bottom", fontsize=7.8, color=PAL["navy"])
+            ax1.text(i, dec_obs[i] + 0.008, f"{dec_obs[i]*100:.2f}%", ha="center", va="bottom", fontsize=7.5, color=PAL["navy"])
         if np.isfinite(hld_obs[i]):
-            ax1.text(i + w, hld_obs[i] + 0.008, f"{hld_obs[i]*100:.1f}%", ha="center", va="bottom", fontsize=7.8, color="#92400E")
+            ax1.text(i + w, hld_obs[i] + 0.008, f"{hld_obs[i]*100:.2f}%", ha="center", va="bottom", fontsize=7.5, color="#92400E")
         else:
-            ax1.text(i + w, 0.01, "P7\n<10", ha="center", va="bottom", fontsize=7.2, color=PAL["slate"])
+            ax1.text(i + w, 0.01, "P7\nMasked", ha="center", va="bottom", fontsize=7.2, color=PAL["slate"])
 
     enr = h2c.get("error_enrichment_ratio_hold_over_decided")
     enr_s = f"{enr:.2f}x" if isinstance(enr, (int, float)) else str(enr)
@@ -344,13 +349,13 @@ def make_fig4(res: Dict[str, Any], out_path: pathlib.Path) -> None:
     for i in range(len(sg_labels)):
         ax2.text(i + wg, d3_a[i] + 0.008, f"{d3_a[i]:.3f}\n(sl {slopes[i]:.2f})", ha="center", va="bottom", fontsize=7.4, color=PAL["navy"])
 
-    ax2.set_ylim(0.50, 0.96)
+    ax2.set_ylim(0.50, 0.98)
     ax2.set_xticks(xg)
     ax2.set_xticklabels(sg_labels, fontsize=8.3)
     ax2.set_ylabel("1-Year Mortality AUROC")
     ax2.set_title("B. Sex & Age Subgroup Fairness (ECG_SEALED_B; D3 Cal. Slope Annotated)", loc="left", fontsize=9.5, pad=8)
     ax2.grid(axis="y", linestyle=":", alpha=0.4)
-    ax2.legend(loc="lower right", frameon=True)
+    ax2.legend(loc="upper right", ncol=3, frameon=True, facecolor="white", fontsize=7.8)
 
     fig.tight_layout()
     fig.savefig(out_path)
