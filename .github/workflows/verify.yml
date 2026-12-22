@@ -29,7 +29,9 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run unit, P7 disclosure-control, determinism, and counterfactual suite
-        run: python -m unittest tests/test_public_verification.py -v
+        run: |
+          python -m unittest tests/test_public_verification.py -v
+          python -m unittest tests/test_b02_eicu_v43_phase2a.py -v
 
       - name: Run fail-closed v2 governance counterfactual harness
         run: python scripts/audit_gates_v2.py --self-test
@@ -46,9 +48,14 @@ jobs:
           (cd kits/b03-ecg-utility-audit/partner_offline_kit && sha256sum -c MANIFEST.sha256)
           (cd docs/partner-kit-2027 && sha256sum -c MANIFEST.sha256)
           (cd evidence/p4-rare19-v3 && sha256sum -c MANIFEST.sha256)
+          (cd verification-packs/pack02-eicu-62h-v3 && sha256sum -c MANIFEST.sha256)
 
-      - name: Reproduce all 12 Wave-1/2 figures + 3 Pack #04 v3.5 figures from archived JSONs
+      - name: Reproduce all 12 Wave-1/2 figures + 4 Pack #02 v3 figures from archived JSONs
         run: |
           python scripts/generate_wave1_v2_figures.py
           python scripts/generate_wave2_v2_figures.py
           test "$(find figures_out -name '*.png' | wc -l)" -eq 12
+          python kits/b02-eicu-v43-remediation/build_pack02_v3_package.py \
+            --from-public-json verification-packs/pack02-eicu-62h-v3/public_aggregate_evidence_v3.json \
+            --out-dir /tmp/pack02_v3_ci_figs
+          test "$(find /tmp/pack02_v3_ci_figs/figures -name '*.png' | wc -l)" -eq 4

@@ -18,6 +18,7 @@ class TestGalenosPublicMirror(unittest.TestCase):
         packs = (
             "verification-packs/pack01-brset-mbrset/public_aggregate_evidence.json",
             "verification-packs/pack02-eicu-62h/public_aggregate_evidence.json",
+            "verification-packs/pack02-eicu-62h-v3/public_aggregate_evidence_v3.json",
             "verification-packs/pack03-ecg/public_aggregate_evidence.json",
             "verification-packs/pack04-rare-genomics/public_aggregate_evidence.json",
         )
@@ -70,6 +71,17 @@ class TestGalenosPublicMirror(unittest.TestCase):
         p4_audit = json.loads((ROOT / "evidence/p4-rare19-v3/AUDIT_REPORT_v3.json").read_text(encoding="utf-8"))
         self.assertTrue(p3_audit.get("all_gates_pass"), p3_audit)
         self.assertTrue(p4_audit.get("all_gates_pass"), p4_audit)
+
+    def test_pack02_v3_canonical_hash_and_bucket_a_untouched(self):
+        p = ROOT / "verification-packs/pack02-eicu-62h-v3/public_aggregate_evidence_v3.json"
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        recorded = doc["public_extract_canonical_sha256"]
+        payload = {k: v for k, v in doc.items() if k != "public_extract_canonical_sha256"}
+        self.assertEqual(canonical_sha256(payload), recorded)
+        self.assertEqual(doc["stage3_phase2a_v43_1_remediation_p7_sanitized"]["sealed_bucket_a_rows_read"], 0)
+        self.assertEqual(doc["stage3_phase2a_v43_1_remediation_p7_sanitized"]["forbidden_bucket_a_overlap_count"], 0)
+        self.assertIsNone(doc["human_auditor_signature"])
+        self.assertFalse(doc["is_human_approval"])
 
 
 if __name__ == "__main__":
