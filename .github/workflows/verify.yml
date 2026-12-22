@@ -48,6 +48,7 @@ jobs:
           (cd kits/b03-ecg-utility-audit/partner_offline_kit && sha256sum -c MANIFEST.sha256)
           (cd docs/partner-kit-2027 && sha256sum -c MANIFEST.sha256)
           (cd evidence/p4-rare19-v3 && sha256sum -c MANIFEST.sha256)
+          (cd verification-packs/pack01-brset-mbrset-v33 && sha256sum -c MANIFEST.sha256)
           (cd verification-packs/pack02-eicu-62h-v3 && sha256sum -c MANIFEST.sha256)
 
       - name: Reproduce all 12 Wave-1/2 figures + 4 Pack #02 v3 figures from archived JSONs

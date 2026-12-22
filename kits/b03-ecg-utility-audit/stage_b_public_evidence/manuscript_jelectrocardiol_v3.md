@@ -1,8 +1,8 @@
 # Spatial Diagnostic Attenuation From 12-Lead to Single-Lead (Lead I) Electrocardiography and Prespecified Internal 1-Year Recorded Mortality Evaluation: A Two-Stage Confirmatory Study on PTB-XL and MIMIC-IV-ECG
 
-**Author:** Byung Chul Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
+**Author:** Byung Chul (Alex) Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
 **Affiliation:** GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea
-**Correspondence:** Byung Chul Lee (alex@risconlabs.com)
+**Correspondence:** Byung Chul (Alex) Lee (alex@risconlabs.com)
 **Article Type:** Original Research Article (Prepared for *Journal of Electrocardiology* — Traditional Subscription Route)
 **Running Title:** Single-Lead ECG Attenuation and Recorded Mortality
 **Keywords:** Electrocardiography; Single-Lead ECG; Lead I; Myocardial Infarction; Left Ventricular Hypertrophy; Calibration
@@ -180,7 +180,7 @@ Across external human-reviewed resting ECGs and an untouched internal hospital c
 
 ## 5. Declarations
 
-**CRediT Author Contributions.** Byung Chul Lee: Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Visualization, Writing – original draft, Writing – review & editing. The sole author verified all code, aggregate outputs, and statistical claims and assumes full accountability for the work.
+**CRediT Author Contributions.** Byung Chul (Alex) Lee: Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Visualization, Writing – original draft, Writing – review & editing. The sole author verified all code, aggregate outputs, and statistical claims and assumes full accountability for the work.
 
 **Ethics Approval and Data Provenance.** All analyses used de-identified, publicly governed PhysioNet datasets (MIMIC-IV-ECG 1.0 under ODbL 1.0; MIMIC-IV v3.1 under PhysioNet Credentialed Health Data License 1.5.0; PTB-XL v1.0.3 under CC BY 4.0) approved by their originating institutional review boards with waivers of informed consent. No new human participant contact, clinical intervention, or re-identification occurred.
 

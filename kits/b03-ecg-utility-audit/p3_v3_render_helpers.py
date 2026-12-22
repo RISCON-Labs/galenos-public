@@ -21,7 +21,7 @@ CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 FORBIDDEN_JARGON = [
     "fail-closed", "TESTIED", "Track B03", "S-2026", "NAS 1", "RISCON-PC",
-    "humanAuditorSignature", "self-audit", "(Alex)", "Dr. Lee",
+    "humanAuditorSignature", "self-audit", "Dr. Lee",
     "catastrophic", "chasm", "massive", "dramatic", "orthogonal",
     "proved", "world-best", "revolutionary", "groundbreaking",
     "burned", "burn", "GALENOS_v42", "ECG_SEALED_B", "ECG_SEALED_A",

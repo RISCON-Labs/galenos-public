@@ -1,7 +1,7 @@
 # Supplementary Appendix S1
 
 **Title:** Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes
-**Author:** Byung Chul Lee (ORCID: 0009-0009-6157-1839), Independent Researcher, RISCON Labs, Busan, Republic of Korea
+**Author:** Byung Chul (Alex) Lee (ORCID: 0009-0009-6157-1839), Independent Researcher, RISCON Labs, Busan, Republic of Korea
 
 ---
 

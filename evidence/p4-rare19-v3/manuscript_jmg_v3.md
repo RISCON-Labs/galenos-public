@@ -1,8 +1,8 @@
 # Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes
 
-**Author:** Byung Chul Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
+**Author:** Byung Chul (Alex) Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
 **Affiliation:** Independent Researcher, RISCON Labs, Busan, Republic of Korea
-**Correspondence:** Byung Chul Lee (alex@risconlabs.com)
+**Correspondence:** Byung Chul (Alex) Lee (alex@risconlabs.com)
 **Article Type:** Methodological Preprint / Technical Report (v3.5)
 **Running Title:** Common-Gene Ontology Effects and Reference-VUS Trade-Offs
 **Keywords:** Rare Diseases; Human Phenotype Ontology; Phenotype Prioritization; Variant Classification; ACMG/AMP Guidelines; ClinGen; Temporal Validation
@@ -190,11 +190,11 @@ Public benchmarks should adopt four practices: (i) order-independent signature d
 
 **Protocol, registration, and patient and public involvement.** No external pre-registered study protocol was filed prior to analysis; versioned benchmark scripts and cryptographic SHA-256 manifests are archived in the public repository (TRIPOD+AI Item 18c). Clinical trial registration is not applicable because this work is a non-interventional computational benchmark study on public reference repositories (Item 18d). No patients or members of the public were involved in study design, execution, or reporting (Item 19).
 
-**Data and code availability.** Upstream inputs are public datasets (GA4GH Phenopacket Store v0.1.27 [4], HPO v2022-12-15 and v2026-09-01 [1], HGNC 2022-10-01, and ClinGen VCEP [13]; input SHA-256 digests in Supplementary Table S1). Portable benchmark, control, figure, and package-verification scripts (configurable via the GALENOS_ROOT environment variable or --galenos-root flag) are available under the MIT License, and aggregate benchmark JSON outputs and documentation are available under the Creative Commons Attribution 4.0 International (CC BY 4.0) License at https://github.com/RISCON-Labs/galenos-public.
+**Data and code availability.** Upstream inputs are public datasets (GA4GH Phenopacket Store v0.1.27 [4], HPO v2022-12-15 and v2026-09-01 [1], HGNC 2022-10-01, and ClinGen VCEP [13]; input SHA-256 digests in Supplementary Table S1). Portable benchmark, control, figure, and package-verification scripts (configurable via the GALENOS_ROOT environment variable or --galenos-root flag) are available under the MIT License, and aggregate benchmark JSON outputs and documentation are available under the Creative Commons Attribution 4.0 International (CC BY 4.0) License at https://github.com/RISCON-Labs/galenos-public and Zenodo Concept DOI 10.5281/zenodo.25406005.
 
 **Funding.** None (self-funded independent computational research).
 
-**Competing interests.** Byung Chul Lee is an independent researcher and founder of RISCON Labs (Busan, Republic of Korea). No commercial clinical diagnostic products, external sponsorships, or financial competing interests exist.
+**Competing interests.** Byung Chul (Alex) Lee is an independent researcher and founder of RISCON Labs (Busan, Republic of Korea). No commercial clinical diagnostic products, external sponsorships, or financial competing interests exist.
 
 **AI assistance disclosure.** In accordance with ICMJE and biomedical publishing transparency guidelines, large language models—specifically Anthropic Claude, OpenAI GPT, and Google Gemini—were used under sole human direction by the author to assist with Python benchmark and figure-generation software engineering, static code-to-manuscript reproducibility auditing, and English prose editing. Zero patient records or protected health information were accessed or transmitted. The author designed the study, executed and verified every computation against raw public archives, validated all statistical outputs and citations, and takes sole responsibility for all content.
 

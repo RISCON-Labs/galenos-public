@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the complete journal-grade Paper 3 v3.3 package for Journal of Electrocardiology & medRxiv.
+"""Build the complete journal-grade Paper 3 v3.3 package for Journal of Electrocardiology & Zenodo.
 
 100% data-driven from immutable Stage B receipt (`public_sealed_ecg_b_ptbxl_receipt.json`) and Stage A metadata
 (`calibration_and_meta.json`). Incorporates all 4-seat journal-grade audit revisions (S-20261221-6362):
@@ -28,7 +28,7 @@ import p3_v3_render_helpers as rh  # noqa: E402
 
 FORBIDDEN_JARGON = [
     "fail-closed", "TESTIED", "Track B03", "S-2026", "NAS 1", "RISCON-PC",
-    "humanAuditorSignature", "self-audit", "(Alex)", "Dr. Lee",
+    "humanAuditorSignature", "self-audit", "Dr. Lee",
     "catastrophic", "chasm", "massive", "dramatic", "orthogonal",
     "proved", "world-best", "revolutionary", "groundbreaking",
     "burned", "burn", "GALENOS_v42", "ECG_SEALED_B", "ECG_SEALED_A",
@@ -311,9 +311,9 @@ def build_package(receipt_path: pathlib.Path, stage_a_meta_path: pathlib.Path, o
 
     manuscript_md = f"""# {ms_title}
 
-**Author:** Byung Chul Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
+**Author:** Byung Chul (Alex) Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
 **Affiliation:** GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea
-**Correspondence:** Byung Chul Lee (alex@risconlabs.com)
+**Correspondence:** Byung Chul (Alex) Lee (alex@risconlabs.com)
 **Article Type:** Original Research Article (Prepared for *Journal of Electrocardiology* — Traditional Subscription Route)
 **Running Title:** Single-Lead ECG Attenuation and Recorded Mortality
 **Keywords:** Electrocardiography; Single-Lead ECG; Lead I; Myocardial Infarction; Left Ventricular Hypertrophy; Calibration
@@ -478,7 +478,7 @@ Across external human-reviewed resting ECGs and an untouched internal hospital c
 
 ## 5. Declarations
 
-**CRediT Author Contributions.** Byung Chul Lee: Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Visualization, Writing – original draft, Writing – review & editing. The sole author verified all code, aggregate outputs, and statistical claims and assumes full accountability for the work.
+**CRediT Author Contributions.** Byung Chul (Alex) Lee: Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Visualization, Writing – original draft, Writing – review & editing. The sole author verified all code, aggregate outputs, and statistical claims and assumes full accountability for the work.
 
 **Ethics Approval and Data Provenance.** All analyses used de-identified, publicly governed PhysioNet datasets (MIMIC-IV-ECG 1.0 under ODbL 1.0; MIMIC-IV v3.1 under PhysioNet Credentialed Health Data License 1.5.0; PTB-XL v1.0.3 under CC BY 4.0) approved by their originating institutional review boards with waivers of informed consent. No new human participant contact, clinical intervention, or re-identification occurred.
 
@@ -580,7 +580,7 @@ Across external human-reviewed resting ECGs and an untouched internal hospital c
 
     supp_md = f"""# Supplementary Material — Appendix S1: {ms_title}
 
-**Author:** Byung Chul Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
+**Author:** Byung Chul (Alex) Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
 **Affiliation:** GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea
 **Pre-Registration Public Commit:** {res['external_git_commit']}
 **Confirmatory Aggregate Receipt Digest (SHA-256):** {raw['output_hash']}
@@ -686,13 +686,13 @@ Across external human-reviewed resting ECGs and an untouched internal hospital c
 | Final Aggregate Receipt Output Digest | {raw['output_hash']} |
 
 **Generative AI Assistance Role Log (Elsevier / ICMJE Policy; December 20–21, 2026):**
-- **Human Author (Byung Chul Lee):** Study conception, prespecified protocol design, local workstation compute execution, primary-source numerical verification, editorial decisions, and sole accountability.
+- **Human Author (Byung Chul (Alex) Lee):** Study conception, prespecified protocol design, local workstation compute execution, primary-source numerical verification, editorial decisions, and sole accountability.
 - **Anthropic Claude, OpenAI GPT, and Google Gemini Model Families (assistive tools only; zero raw ECG waveforms or participant-level records transmitted):** Assisted with software engineering, pre-evaluation static code and manuscript review (checking WFDB header remapping, calibration-split isolation, multiplicity bounds, and PhysioNet DUA small-cell suppression), figure-generation scripting, and prose editing. AI outputs were treated strictly as assistive checks rather than independent clinical adjudication and were verified line-by-line against primary aggregate receipts by the human author.
 """
 
     cover_jelectro_md = f"""# Cover Letter — Journal of Electrocardiology
 
-**Date:** December 21, 2026
+**Date:** December 22, 2026
 
 **To:**
 Editor-in-Chief
@@ -712,7 +712,7 @@ Please consider our Original Research manuscript for publication in the *Journal
 
 ### Publishing Route, Preprint Status, Authorship, Competing Interests, AI Disclosure, and Licensing
 - **Traditional Subscription Route (USD 0 APC):** I explicitly elect the **Traditional Subscription publishing route (zero article publishing charge, USD 0 APC)** rather than paid Gold Open Access.
-- **Preprint & exclusivity disclosure:** An earlier version of this study is archived as a public preprint (Zenodo Concept DOI 10.5281/zenodo.25406003; medRxiv submission MEDRXIV/2026/370948, updated to this v3.3 confirmatory manuscript). This manuscript is not under consideration at any other peer-reviewed journal.
+- **Preprint & exclusivity disclosure:** This study is archived as a public preprint on Zenodo (Concept DOI 10.5281/zenodo.25406003, updated from v2.0 to this v3.3 confirmatory manuscript). An earlier v2.0 submission to medRxiv (MEDRXIV/2026/370948) was declined at initial screening on December 22, 2026 as out of scope under medRxiv's computational analysis of public data policy (FAQ#computational-papers; explicitly not a peer review of scientific merit). This manuscript is not under consideration at any other peer-reviewed journal.
 - **Sole non-clinician authorship & competing interests:** I am an independent computational researcher and founder of RISCON Labs (Busan, Republic of Korea), which develops clinical-audit software, submitting without clinical co-authors. No external grants, commercial sponsor funding, medical-device revenue, patents, or third-party payments were received for this study. Hospital-controlled cardiologist-adjudicated validation is explicitly framed as mandatory prior to any clinical application.
 - **Generative AI disclosure (Elsevier / ICMJE policy):** Large language models from the Anthropic Claude, OpenAI GPT, and Google Gemini families assisted under my sole human direction with software engineering, pre-evaluation static code and manuscript review, figure scripting, and prose editing. Zero raw ECG waveforms or participant-level data were transmitted to external APIs. No AI system is listed as an author, and I verified all code, aggregate data, figures, and claims personally.
 - **Open code and aggregate data (dual licensing):** All analysis, header-verification, and figure scripts are publicly archived under the **MIT License**, and the prespecified protocol and PhysioNet-DUA-compliant aggregate receipts are archived under **CC BY 4.0** at https://github.com/RISCON-Labs/galenos-public (commit {res['external_git_commit']}).
@@ -721,7 +721,7 @@ Thank you for your time and editorial consideration.
 
 Sincerely,
 
-**Byung Chul Lee**
+**Byung Chul (Alex) Lee**
 Founder & Principal Investigator, GALENOS Medical Research Group, RISCON Labs
 Busan, Republic of Korea
 ORCID: 0009-0009-6157-1839
@@ -730,14 +730,14 @@ Email: alex@risconlabs.com
 
     cover_circ_archival_md = f"""# Archival Venue Note & Synchronized Cover Letter Record (v3.3 Redirected to Journal of Electrocardiology)
 
-**Status Note (December 21, 2026):** Primary journal submission for Paper 3 v3.3 is directed to the *Journal of Electrocardiology* via the Traditional Subscription publishing route (USD 0 APC); see **cover_letter_jelectrocardiol_v3.md** and **cover_letter_jelectrocardiol_v3.docx** in this package. This file is retained in synchronized v3.3 terminology solely so no stale v3.1/v3.2 draft remains in the package directory.
+**Status Note (December 22, 2026):** Primary journal submission for Paper 3 v3.3 is directed to the *Journal of Electrocardiology* via the Traditional Subscription publishing route (USD 0 APC); see **cover_letter_jelectrocardiol_v3.md** and **cover_letter_jelectrocardiol_v3.docx** in this package. This file is retained in synchronized v3.3 terminology solely so no stale v3.1/v3.2 draft remains in the package directory.
 
 ---
 
 **Title:** {ms_title}
-**Author:** Byung Chul Lee, Independent Researcher (GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea; ORCID: 0009-0009-6157-1839; alex@risconlabs.com)
+**Author:** Byung Chul (Alex) Lee, Independent Researcher (GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea; ORCID: 0009-0009-6157-1839; alex@risconlabs.com)
 **Target Venue:** *Journal of Electrocardiology* (Traditional Subscription Route, USD 0 APC)
-**Preprint Archive:** Zenodo Concept DOI 10.5281/zenodo.25406003 | medRxiv MEDRXIV/2026/370948 (v3.3 update)
+**Preprint Archive:** Zenodo Concept DOI 10.5281/zenodo.25406003 (v3.3 permanent preprint; prior v2.0 medRxiv MEDRXIV/2026/370948 declined at screening on December 22, 2026 under FAQ#computational-papers)
 **Competing Interests:** {coi_exact}
 **Dual Licensing:** Code and scripts under MIT License; aggregate receipts and protocol documentation under CC BY 4.0 (https://github.com/RISCON-Labs/galenos-public, commit {res['external_git_commit']}).
 """
@@ -746,7 +746,7 @@ Email: alex@risconlabs.com
     ms_docx_p = out_dir / "manuscript_circ_pho_v3.docx"
     ms_je_md_p = out_dir / "manuscript_jelectrocardiol_v3.md"
     ms_je_docx_p = out_dir / "manuscript_jelectrocardiol_v3.docx"
-    ms_pdf_p = out_dir / "manuscript_medrxiv_v3.pdf"
+    ms_pdf_p = out_dir / "manuscript_v3_journal_ready.pdf"
     sp_md_p = out_dir / "supplementary_appendix_s1_v3.md"
     sp_docx_p = out_dir / "supplementary_appendix_s1_v3.docx"
     sp_pdf_p = out_dir / "supplementary_appendix_s1_v3.pdf"

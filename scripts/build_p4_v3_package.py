@@ -44,7 +44,7 @@ CHROME_CANDIDATES = [
 FORBIDDEN_JARGON = [
     "RARE19-F1", "VUS-HOLD", "fail-closed", "burned", "TESTIED",
     "Track G01", "S-2026", "NAS 1", "RISCON-PC", "humanAuditorSignature",
-    "self-audit", "G1.1", "G1.2", "G1.3", "rare19_v2", "(Alex)", "Dr. Lee",
+    "self-audit", "G1.1", "G1.2", "G1.3", "rare19_v2", "Dr. Lee",
     "catastrophic", "chasm", "massive", "dramatic", "orthogonal",
     "back-ingestion", "proved", "strict five-tier", "Strict 5-Tier",
     "curation overlap", "post-2022-curated", "inflated", "closely paralleling",
@@ -80,7 +80,7 @@ def build_supplement_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
         "# Supplementary Appendix S1",
         "",
         "**Title:** Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes",
-        "**Author:** Byung Chul Lee (ORCID: 0009-0009-6157-1839), Independent Researcher, RISCON Labs, Busan, Republic of Korea",
+        "**Author:** Byung Chul (Alex) Lee (ORCID: 0009-0009-6157-1839), Independent Researcher, RISCON Labs, Busan, Republic of Korea",
         "",
         "---",
         "",
@@ -321,8 +321,8 @@ def build_cover_letter_md(data: dict[str, Any], p0_data: dict[str, Any]) -> str:
 
     return f"""# Accompanying Submission & Methodological Technical Report Note (v3.5)
 
-**Date:** December 21, 2026
-**From:** Byung Chul Lee, Independent Researcher, RISCON Labs, Busan, Republic of Korea (ORCID: 0009-0009-6157-1839; alex@risconlabs.com)
+**Date:** December 22, 2026
+**From:** Byung Chul (Alex) Lee, Independent Researcher, RISCON Labs, Busan, Republic of Korea (ORCID: 0009-0009-6157-1839; alex@risconlabs.com)
 **Manuscript Title:** Decomposing Common-Gene Cross-Release Effects in Rare-Disease Phenotype Prioritization and Reference-VUS Classification Trade-Offs Across 40 ClinGen Genes
 **Document Type:** Methodological Preprint / Technical Report (v3.5)
 
@@ -341,7 +341,7 @@ The package maintains concise reporting bounds (Structured Abstract ≤ 250 word
 
 Sincerely,
 
-Byung Chul Lee
+Byung Chul (Alex) Lee
 Independent Researcher, RISCON Labs
 Busan, Republic of Korea
 ORCID: 0009-0009-6157-1839
@@ -927,7 +927,7 @@ def main() -> None:
     md_to_docx(sup_md, out_dir / "supplementary_appendix_s1_v3.docx")
     md_to_docx(cl_md, out_dir / "cover_letter_jmg_v3.docx")
 
-    md_to_pdf_chrome(ms_md, out_dir / "manuscript_medrxiv_v3.pdf", out_dir, "Decomposing Common-Gene Cross-Release Effects and Reference-VUS Trade-Offs")
+    md_to_pdf_chrome(ms_md, out_dir / "manuscript_v3_journal_ready.pdf", out_dir, "Decomposing Common-Gene Cross-Release Effects and Reference-VUS Trade-Offs")
     md_to_pdf_chrome(sup_md, out_dir / "supplementary_appendix_s1_v3.pdf", out_dir, "Supplementary Appendix S1")
 
     audit = audit_package(ms_md, sup_md, cl_md, data, p0_data)

@@ -1,7 +1,7 @@
 # Supplementary Appendix S1: Cryptographic Provenance, Small-Cell Suppression Map, Ablation Tables, and Reproducibility Audit (GALENOS Track B02 v3.0)
 
 **Companion to:** *Resolving Regional Missingness Failure and Entropy-Based Selective Triage Cannot Overcome Academic-to-Community Base-Rate Calibration Shift in Multi-Hospital ICU Mortality Transfer: A Fail-Closed Audit and Exploratory Remediation Study (MIMIC-IV to eICU-CRD)*  
-**Author:** Byung Chul (Alex) Lee (ORCID: 0009-0009-6157-1839), RISCON Labs (GALENOS Medical Research Group), Seoul, Republic of Korea  
+**Author:** Byung Chul (Alex) Lee (ORCID: 0009-0009-6157-1839), GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea  
 **Permanent Archive (Concept DOI):** https://doi.org/10.5281/zenodo.25403056  
 **Public Verification Code (MIT):** https://github.com/RISCON-Labs/galenos-public  
 **Date:** December 22, 2026

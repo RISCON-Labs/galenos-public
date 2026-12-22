@@ -1,6 +1,6 @@
 # Supplementary Material — Appendix S1: Spatial Diagnostic Attenuation From 12-Lead to Single-Lead (Lead I) Electrocardiography and Prespecified Internal 1-Year Recorded Mortality Evaluation: A Two-Stage Confirmatory Study on PTB-XL and MIMIC-IV-ECG
 
-**Author:** Byung Chul Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
+**Author:** Byung Chul (Alex) Lee, Independent Researcher (ORCID: 0009-0009-6157-1839)
 **Affiliation:** GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea
 **Pre-Registration Public Commit:** 4f4df31a92281a28e3e8fdddc0b512d45e5b279b
 **Confirmatory Aggregate Receipt Digest (SHA-256):** 52ba6040ac132a7996f82e0f8be693a2195f2bdcce783a8677e9f496cc4c5369
@@ -135,5 +135,5 @@
 | Final Aggregate Receipt Output Digest | 52ba6040ac132a7996f82e0f8be693a2195f2bdcce783a8677e9f496cc4c5369 |
 
 **Generative AI Assistance Role Log (Elsevier / ICMJE Policy; December 20–21, 2026):**
-- **Human Author (Byung Chul Lee):** Study conception, prespecified protocol design, local workstation compute execution, primary-source numerical verification, editorial decisions, and sole accountability.
+- **Human Author (Byung Chul (Alex) Lee):** Study conception, prespecified protocol design, local workstation compute execution, primary-source numerical verification, editorial decisions, and sole accountability.
 - **Anthropic Claude, OpenAI GPT, and Google Gemini Model Families (assistive tools only; zero raw ECG waveforms or participant-level records transmitted):** Assisted with software engineering, pre-evaluation static code and manuscript review (checking WFDB header remapping, calibration-split isolation, multiplicity bounds, and PhysioNet DUA small-cell suppression), figure-generation scripting, and prose editing. AI outputs were treated strictly as assistive checks rather than independent clinical adjudication and were verified line-by-line against primary aggregate receipts by the human author.

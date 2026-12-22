@@ -7,11 +7,11 @@ authors:
     given-names: "Byung Chul (Alex)"
     email: "alex@risconlabs.com"
     orcid: "https://orcid.org/0009-0009-6157-1839"
-    affiliation: "RISCON Labs (GALENOS Medical Research Group), Seoul, Republic of Korea"
+    affiliation: "GALENOS Medical Research Group, RISCON Labs, Busan, Republic of Korea"
 repository-code: "https://github.com/RISCON-Labs/galenos-public"
 url: "https://galenos.risconlabs.com/evidence/"
 license: MIT
-version: "3.0.0"
+version: "3.3.0"
 date-released: "2026-12-22"
 keywords:
   - medical-ai-audit
